@@ -4,6 +4,9 @@ import { getActiveSlugs, getMenuBySlug } from "@/lib/data/menu";
 import { MenuThemeRoot } from "@/components/menu/MenuThemeRoot";
 import { MenuHeader } from "@/components/menu/MenuHeader";
 import { CategoryNav } from "@/components/menu/CategoryNav";
+import { DishCard } from "@/components/menu/DishCard";
+import { ContactBar } from "@/components/menu/ContactBar";
+import { MenuFooter } from "@/components/menu/MenuFooter";
 
 // Cartas que se pre-generan al hacer build
 export async function generateStaticParams() {
@@ -36,6 +39,7 @@ async function MenuContent({ params }: Pick<PageProps<"/[slug]">, "params">) {
     <MenuThemeRoot theme={restaurant.theme}>
       <div className="mx-auto max-w-xl">
         <MenuHeader restaurant={restaurant} />
+        <ContactBar restaurant={restaurant} />
         <CategoryNav
           categories={categories.map((c) => ({ id: c.id, name: c.name }))}
         />
@@ -47,32 +51,25 @@ async function MenuContent({ params }: Pick<PageProps<"/[slug]">, "params">) {
               id={`cat-${category.id}`}
               className="mb-8 scroll-mt-20"
             >
-              <h2 className="mb-3 font-heading text-xl font-semibold text-brand">
+              <h2 className="mb-1 font-heading text-2xl font-semibold text-brand">
                 {category.name}
               </h2>
 
-              <ul className="space-y-3">
+              <ul className="divide-y divide-ink/10">
                 {category.dishes.map((dish) => (
-                  <li
-                    key={dish.id}
-                    className={dish.is_available ? "" : "opacity-50"}
-                  >
-                    <div className="flex justify-between gap-4">
-                      <span className={dish.is_available ? "" : "line-through"}>
-                        {dish.name}
-                      </span>
-                      <span>{formatPrice.format(dish.price)}</span>
-                    </div>
-                    {dish.description && (
-                      <p className="text-sm">{dish.description}</p>
-                    )}
-                    {!dish.is_available && <p className="text-sm">Agotado</p>}
+                  <li key={dish.id}>
+                    <DishCard
+                      dish={dish}
+                      priceLabel={formatPrice.format(dish.price)}
+                    />
                   </li>
                 ))}
               </ul>
             </section>
           ))}
         </main>
+
+        <MenuFooter restaurant={restaurant} />
       </div>
     </MenuThemeRoot>
   );

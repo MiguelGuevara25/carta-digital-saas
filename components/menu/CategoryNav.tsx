@@ -18,7 +18,8 @@ export function CategoryNav({ categories }: Props) {
     const el = scrollerRef.current;
     if (!el) return;
 
-    const update = () => setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    const update = () =>
+      setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
     const resize = new ResizeObserver(update); // se ejecuta al montar y si cambia el tamaño
 
     resize.observe(el);
@@ -40,7 +41,7 @@ export function CategoryNav({ categories }: Props) {
         const visible = entries.find((e) => e.isIntersecting);
         if (visible) setActiveId(visible.target.id.replace("cat-", ""));
       },
-      { rootMargin: "-90px 0px -65% 0px" } // la sección "activa" es la que está justo debajo de esta barra
+      { rootMargin: "-90px 0px -65% 0px" }, // la sección "activa" es la que está justo debajo de esta barra
     );
 
     sections.forEach((s) => observer.observe(s));
@@ -50,13 +51,17 @@ export function CategoryNav({ categories }: Props) {
   // 3. Si la categoría activa no se ve en la fila, desliza la fila hasta ella
   useEffect(() => {
     const scroller = scrollerRef.current;
-    const chip = scroller?.querySelector<HTMLElement>(`[data-id="${activeId}"]`);
+    const chip = scroller?.querySelector<HTMLElement>(
+      `[data-id="${activeId}"]`,
+    );
     if (scroller && chip) {
       scroller.scrollTo({ left: chip.offsetLeft - 20, behavior: "smooth" });
     }
   }, [activeId]);
 
-  const fade = atEnd ? undefined : "linear-gradient(to right, #000 75%, transparent)";
+  const fade = atEnd
+    ? undefined
+    : "linear-gradient(to right, #000 75%, transparent)";
 
   return (
     <nav

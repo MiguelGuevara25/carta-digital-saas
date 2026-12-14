@@ -86,3 +86,35 @@ export function getOpenStatus(hours: Json | null, timezone: string, now = new Da
 
   return { isOpen: false, label: "Cerrado" };
 }
+
+// ---------- Horario de la semana para mostrar en el pie ----------
+
+const WEEK = [1, 2, 3, 4, 5, 6, 0]; // de lunes a domingo
+const FULL = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+export type WeekRow = { days: string; value: string };
+
+// Agrupa los días seguidos con el mismo horario:
+// [{ days: "Lunes", value: "Cerrado" }, { days: "Mar – Jue", value: "12:00 – 17:00" }, ...]
+export function formatWeek(hours: Json | null): WeekRow[] {
+  const valueFor = (day: number) => {
+    const ranges = rangesFor(hours, day);
+    return ranges.length === 0
+      ? "Cerrado"
+      : ranges.map((r) => `${r.startLabel} – ${r.endLabel}`).join(" · ");
+  };
+
+  const rows: { from: number; to: number; value: string }[] = [];
+  for (const day of WEEK) {
+    const value = valueFor(day);
+    const last = rows[rows.length - 1];
+    if (last && last.value === value) last.to = day;
+    else rows.push({ from: day, to: day, value });
+  }
+
+  return rows.map(({ from, to, value }) => ({
+    days: from === to ? FULL[from] : `${SHORT[from]} – ${SHORT[to]}`,
+    value,
+  }));
+}
