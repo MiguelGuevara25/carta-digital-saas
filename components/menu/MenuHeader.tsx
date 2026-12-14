@@ -1,0 +1,66 @@
+import type { Menu } from "@/lib/data/menu";
+import { OpenStatus } from "./OpenStatus";
+
+type Props = { restaurant: Menu["restaurant"] };
+
+// "Sabor Amazónico" → "SA" (se usa si el restaurante no tiene logo)
+const initials = (name: string) => {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+};
+
+export function MenuHeader({ restaurant }: Props) {
+  return (
+    <header className="flex flex-col gap-3.5 bg-brand px-6 pb-7 pt-8 text-paper">
+      {restaurant.logo_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={restaurant.logo_url}
+          alt={`Logo de ${restaurant.name}`}
+          className="size-16 rounded-full object-cover"
+        />
+      ) : (
+        <div className="flex size-16 items-center justify-center rounded-full border border-surface font-heading text-2xl font-semibold">
+          {initials(restaurant.name)}
+        </div>
+      )}
+
+      <h1 className="font-heading text-4xl font-semibold leading-tight tracking-tight">
+        {restaurant.name}
+      </h1>
+
+      {restaurant.tagline && (
+        <p className="text-paper/85">{restaurant.tagline}</p>
+      )}
+
+      <div>
+        <OpenStatus hours={restaurant.hours} timezone={restaurant.timezone} />
+      </div>
+
+      {restaurant.address && (
+        <p className="flex items-center gap-1.5 text-sm text-paper/85">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+            <circle cx="12" cy="9.5" r="2.5" />
+          </svg>
+          {restaurant.address}
+        </p>
+      )}
+    </header>
+  );
+}
