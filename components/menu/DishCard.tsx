@@ -4,11 +4,11 @@ type Dish = Menu["categories"][number]["dishes"][number];
 type Props = { dish: Dish; priceLabel: string };
 
 // Etiquetas conocidas: texto que se muestra y su estilo.
-// "accent" = terracota (llaman la atención), "brand" = verde (informativas).
-const TAGS: Record<string, { label: string; tone: "accent" | "brand" }> = {
-  recomendado: { label: "Recomendado", tone: "accent" },
-  picante: { label: "Picante", tone: "accent" },
-  nuevo: { label: "Nuevo", tone: "accent" },
+// "highlight" = terracota (llaman la atención), "brand" = verde (informativas).
+const TAGS: Record<string, { label: string; tone: "highlight" | "brand" }> = {
+  recomendado: { label: "Recomendado", tone: "highlight" },
+  picante: { label: "Picante", tone: "highlight" },
+  nuevo: { label: "Nuevo", tone: "highlight" },
   vegetariano: { label: "Vegetariano", tone: "brand" },
   tradicional: { label: "Tradicional", tone: "brand" },
 };
@@ -61,7 +61,7 @@ export function DishCard({ dish, priceLabel }: Props) {
                   <span
                     key={tag}
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      tone === "accent" ? "bg-accent/15 text-accent" : "bg-brand/10 text-brand"
+                      tone === "highlight" ? "bg-highlight/15 text-highlight" : "bg-brand/10 text-brand"
                     }`}
                   >
                     {label}

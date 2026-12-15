@@ -74,7 +74,7 @@ export function ContactBar({ restaurant }: Props) {
           rel="noopener noreferrer"
           className={`flex min-h-15 flex-col items-center justify-center gap-1 rounded-xl text-sm font-medium ${
             action.primary
-              ? "bg-accent text-paper"
+              ? "bg-highlight text-paper"
               : "border border-ink/15 bg-white/60 text-brand"
           }`}
         >

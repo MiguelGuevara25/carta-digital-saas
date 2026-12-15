@@ -6,7 +6,7 @@
   --color-brand: var(--brand-primary);
   --color-paper: var(--brand-background);
   --color-surface: var(--brand-surface);
-  --color-accent: var(--brand-accent);
+  --color-highlight: var(--brand-accent);
   --color-ink: var(--brand-text);
   --font-heading: var(--brand-font-heading);
   --font-body: var(--brand-font-body);
