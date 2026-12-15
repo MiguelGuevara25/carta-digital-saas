@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getPanelContext } from "@/lib/data/panel";
 import { logout } from "./actions";
 import { Toaster } from "@/components/ui/sonner";
+import { PanelNav } from "@/components/panel/PanelNav";
 
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
   return (
@@ -22,6 +23,9 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
               Cerrar sesión
             </button>
           </form>
+        </div>
+        <div className="mx-auto max-w-3xl px-5">
+          <PanelNav />
         </div>
       </header>
 

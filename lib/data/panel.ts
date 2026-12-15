@@ -45,7 +45,7 @@ export async function getOwnerDish(dishId: string) {
 
   const { data, error } = await supabase
     .from("dishes")
-    .select("id, name, description, price, category_id, tags, is_visible")
+    .select("id, name, description, price, category_id, tags, is_visible, image_url")
     .eq("id", dishId)
     .eq("restaurant_id", restaurant.id)
     .maybeSingle();
@@ -65,6 +65,20 @@ export async function getOwnerCategories() {
     .select("id, name")
     .eq("restaurant_id", restaurant.id)
     .order("position");
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Datos editables del restaurante, para la página "Mi restaurante".
+export async function getOwnerRestaurantDetails() {
+  const { supabase, restaurant } = await requireRestaurant();
+
+  const { data, error } = await supabase
+    .from("restaurants")
+    .select("name, tagline, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, theme")
+    .eq("id", restaurant.id)
+    .single();
 
   if (error) throw new Error(error.message);
   return data;

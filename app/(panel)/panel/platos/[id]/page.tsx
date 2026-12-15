@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOwnerCategories, getOwnerDish } from "@/lib/data/panel";
-import { updateDish } from "../actions";
+import { removeDishImage, updateDish, uploadDishImage } from "../actions";
+import { ImageUploader } from "@/components/panel/ImageUploader";
 import { DishForm } from "../DishForm";
 import { DeleteDishButton } from "../DeleteDishButton";
 
@@ -41,6 +42,23 @@ async function EditDish({
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white p-6 shadow-sm">
+        <div>
+          <p className="font-medium">Foto del plato</p>
+          <p className="text-sm text-zinc-600">
+            Opcional. Una buena foto vende más: luz natural y el plato de cerca.
+          </p>
+        </div>
+        <ImageUploader
+          imageUrl={dish.image_url}
+          alt={dish.name}
+          shape="square"
+          maxSize={900}
+          onUpload={uploadDishImage.bind(null, dish.id)}
+          onRemove={removeDishImage.bind(null, dish.id)}
+        />
+      </div>
+
       <DishForm
         action={updateDish.bind(null, dish.id)}
         categories={categories}

@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireRestaurant } from "@/lib/data/panel";
+import { deleteImageByUrl, uploadImage, validateImage } from "@/lib/storage";
 import {
   dishFromFormData,
   dishSchema,
@@ -194,6 +195,70 @@ export async function deleteDish(dishId: string): Promise<ActionResult> {
   if (!data || data.length === 0)
     return { ok: false, error: "No encontramos ese plato." };
 
+  updateTag(`menu:${restaurant.slug}`);
+  return { ok: true };
+}
+
+// ---------- Foto de un plato ----------
+
+export async function uploadDishImage(dishId: string, formData: FormData): Promise<ActionResult> {
+  if (!z.uuid().safeParse(dishId).success) return { ok: false, error: "Plato inválido." };
+
+  const file = formData.get("image");
+  if (!validateImage(file)) {
+    return { ok: false, error: "La imagen debe ser JPG, PNG o WebP y pesar menos de 2 MB." };
+  }
+
+  const { supabase, restaurant } = await requireRestaurant();
+
+  // El plato debe ser suyo (y necesitamos la foto anterior para borrarla)
+  const { data: dish } = await supabase
+    .from("dishes")
+    .select("id, image_url")
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+  if (!dish) return { ok: false, error: "No encontramos ese plato." };
+
+  const { url, error: uploadError } = await uploadImage(supabase, restaurant.id, "dishes", dishId, file);
+  if (!url) {
+    console.error(uploadError);
+    return { ok: false, error: "No se pudo subir la imagen. Intenta de nuevo." };
+  }
+
+  const { error } = await supabase
+    .from("dishes")
+    .update({ image_url: url })
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id);
+  if (error) return { ok: false, error: "No se pudo guardar la imagen." };
+
+  await deleteImageByUrl(supabase, dish.image_url); // borra la foto anterior
+  updateTag(`menu:${restaurant.slug}`);
+  return { ok: true };
+}
+
+export async function removeDishImage(dishId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(dishId).success) return { ok: false, error: "Plato inválido." };
+
+  const { supabase, restaurant } = await requireRestaurant();
+
+  const { data: dish } = await supabase
+    .from("dishes")
+    .select("id, image_url")
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+  if (!dish) return { ok: false, error: "No encontramos ese plato." };
+
+  const { error } = await supabase
+    .from("dishes")
+    .update({ image_url: null })
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id);
+  if (error) return { ok: false, error: "No se pudo quitar la imagen." };
+
+  await deleteImageByUrl(supabase, dish.image_url);
   updateTag(`menu:${restaurant.slug}`);
   return { ok: true };
 }

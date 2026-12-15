@@ -118,3 +118,15 @@ export function formatWeek(hours: Json | null): WeekRow[] {
     value,
   }));
 }
+
+// ---------- Horario en formato editable (para el panel) ----------
+
+// Convierte el JSON de la base de datos en un objeto con los 7 días siempre presentes.
+export function toEditableWeek(hours: Json | null) {
+  const keys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+  const week = {} as Record<(typeof keys)[number], [string, string][]>;
+  for (const key of keys) {
+    week[key] = rangesFor(hours, DAYS.indexOf(key)).map((r) => [r.startLabel, r.endLabel]);
+  }
+  return week;
+}
