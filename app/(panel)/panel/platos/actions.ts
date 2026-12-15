@@ -146,3 +146,25 @@ export async function createDish(
   updateTag(`menu:${restaurant.slug}`);
   return { status: "success", message: "Plato creado." };
 }
+
+// ---------- Borrar un plato ----------
+
+export async function deleteDish(dishId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(dishId).success) return { ok: false, error: "Plato inválido." };
+
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant) return { ok: false, error: "Tu cuenta no tiene un restaurante." };
+
+  const { data, error } = await supabase
+    .from("dishes")
+    .delete()
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .select("id");
+
+  if (error) return { ok: false, error: "No se pudo borrar. Intenta de nuevo." };
+  if (!data || data.length === 0) return { ok: false, error: "No encontramos ese plato." };
+
+  updateTag(`menu:${restaurant.slug}`);
+  return { ok: true };
+}

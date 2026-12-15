@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getOwnerCategories, getOwnerDish } from "@/lib/data/panel";
 import { updateDish } from "../actions";
 import { DishForm } from "../DishForm";
+import { DeleteDishButton } from "../DeleteDishButton";
 
 export const metadata = { title: "Editar plato | Panel" };
 
@@ -39,11 +40,23 @@ async function EditDish({
   if (!dish) notFound();
 
   return (
-    <DishForm
-      action={updateDish.bind(null, dish.id)}
-      categories={categories}
-      defaultValues={dish}
-      submitLabel="Guardar cambios"
-    />
+    <div className="flex flex-col gap-6">
+      <DishForm
+        action={updateDish.bind(null, dish.id)}
+        categories={categories}
+        defaultValues={dish}
+        submitLabel="Guardar cambios"
+      />
+
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-white p-6">
+        <div>
+          <p className="font-medium">Eliminar plato</p>
+          <p className="text-sm text-zinc-600">
+            Se quitará de tu carta de forma permanente.
+          </p>
+        </div>
+        <DeleteDishButton dishId={dish.id} dishName={dish.name} />
+      </div>
+    </div>
   );
 }
