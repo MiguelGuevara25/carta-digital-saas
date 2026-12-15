@@ -74,6 +74,13 @@ async function Summary() {
         Gestionar platos
       </Link>
 
+      <Link
+        href="/panel/categorias"
+        className="flex h-11 items-center justify-center rounded-lg border border-zinc-300 bg-white font-medium"
+      >
+        Gestionar categorías
+      </Link>
+
       <a
         href={`/${restaurant.slug}`}
         target="_blank"
