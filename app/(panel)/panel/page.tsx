@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getPanelContext } from "@/lib/data/panel";
+import Link from "next/link";
 
 export const metadata = { title: "Panel | Carta digital" };
 
@@ -65,6 +66,13 @@ async function Summary() {
           </div>
         ))}
       </div>
+
+      <Link
+        href="/panel/platos"
+        className="flex h-11 items-center justify-center rounded-lg border border-zinc-300 bg-white font-medium"
+      >
+        Gestionar platos
+      </Link>
 
       <a
         href={`/${restaurant.slug}`}

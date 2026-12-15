@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getPanelContext } from "@/lib/data/panel";
 import { logout } from "./actions";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
   return (
@@ -25,6 +26,7 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
       </header>
 
       <main className="mx-auto max-w-3xl px-5 py-8">{children}</main>
+      <Toaster position="top-center" richColors />
     </div>
   );
 }
