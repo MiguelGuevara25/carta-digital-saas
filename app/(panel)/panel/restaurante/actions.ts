@@ -10,6 +10,7 @@ import {
 } from "@/lib/validation/restaurant";
 import { hoursSchema } from "@/lib/validation/hours";
 import { themeSchema } from "@/lib/validation/theme";
+import { deleteImageByUrl, uploadImage, validateImage } from "@/lib/storage";
 
 export type RestaurantFormState = {
   status: "idle" | "success" | "error";
@@ -31,9 +32,15 @@ export async function updateRestaurantInfo(
     const errors = z.flattenError(parsed.error).fieldErrors;
     const fieldErrors: RestaurantFormState["fieldErrors"] = {};
     for (const [field, messages] of Object.entries(errors)) {
-      if (messages?.[0]) fieldErrors[field as RestaurantInfoField] = messages[0];
+      if (messages?.[0])
+        fieldErrors[field as RestaurantInfoField] = messages[0];
     }
-    return { status: "error", message: "Revisa los campos marcados.", fieldErrors, values };
+    return {
+      status: "error",
+      message: "Revisa los campos marcados.",
+      fieldErrors,
+      values,
+    };
   }
 
   const { supabase, restaurant } = await requireRestaurant();
@@ -45,7 +52,12 @@ export async function updateRestaurantInfo(
     .update(parsed.data)
     .eq("id", restaurant.id);
 
-  if (error) return { status: "error", message: "No se pudo guardar. Intenta de nuevo.", values };
+  if (error)
+    return {
+      status: "error",
+      message: "No se pudo guardar. Intenta de nuevo.",
+      values,
+    };
 
   updateTag(`menu:${restaurant.slug}`);
   return { status: "success", message: "Datos guardados." };
@@ -53,7 +65,10 @@ export async function updateRestaurantInfo(
 
 // ---------- Horario ----------
 
-export type HoursFormState = { status: "idle" | "success" | "error"; message?: string };
+export type HoursFormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
 
 export async function updateHours(
   _prevState: HoursFormState,
@@ -69,7 +84,10 @@ export async function updateHours(
 
   const parsed = hoursSchema.safeParse(raw);
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Revisa el horario." };
+    return {
+      status: "error",
+      message: parsed.error.issues[0]?.message ?? "Revisa el horario.",
+    };
   }
 
   const { supabase, restaurant } = await requireRestaurant();
@@ -79,7 +97,11 @@ export async function updateHours(
     .update({ hours: parsed.data })
     .eq("id", restaurant.id);
 
-  if (error) return { status: "error", message: "No se pudo guardar. Intenta de nuevo." };
+  if (error)
+    return {
+      status: "error",
+      message: "No se pudo guardar. Intenta de nuevo.",
+    };
 
   updateTag(`menu:${restaurant.slug}`);
   return { status: "success", message: "Horario guardado." };
@@ -87,7 +109,10 @@ export async function updateHours(
 
 // ---------- Apariencia (colores y fuentes) ----------
 
-export type ThemeFormState = { status: "idle" | "success" | "error"; message?: string };
+export type ThemeFormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
 
 export async function updateTheme(
   _prevState: ThemeFormState,
@@ -105,7 +130,10 @@ export async function updateTheme(
   });
 
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Revisa los colores." };
+    return {
+      status: "error",
+      message: parsed.error.issues[0]?.message ?? "Revisa los colores.",
+    };
   }
 
   const { supabase, restaurant } = await requireRestaurant();
@@ -115,8 +143,96 @@ export async function updateTheme(
     .update({ theme: parsed.data })
     .eq("id", restaurant.id);
 
-  if (error) return { status: "error", message: "No se pudo guardar. Intenta de nuevo." };
+  if (error)
+    return {
+      status: "error",
+      message: "No se pudo guardar. Intenta de nuevo.",
+    };
 
   updateTag(`menu:${restaurant.slug}`);
   return { status: "success", message: "Apariencia guardada." };
+}
+
+// ---------- Logo y portada ----------
+
+export type BrandImageResult = { ok: true } | { ok: false; error: string };
+type BrandImage = "logo" | "cover";
+const COLUMN = { logo: "logo_url", cover: "cover_url" } as const;
+
+// `kind` llega "pegado" con .bind() desde la página: "logo" o "cover"
+export async function uploadBrandImage(
+  kind: BrandImage,
+  formData: FormData,
+): Promise<BrandImageResult> {
+  if (kind !== "logo" && kind !== "cover")
+    return { ok: false, error: "Tipo de imagen inválido." };
+
+  const file = formData.get("image");
+  if (!validateImage(file)) {
+    return {
+      ok: false,
+      error: "La imagen debe ser JPG, PNG o WebP y pesar menos de 2 MB.",
+    };
+  }
+
+  const { supabase, restaurant } = await requireRestaurant();
+  const column = COLUMN[kind];
+
+  // La imagen anterior, para borrarla después
+  const { data: current } = await supabase
+    .from("restaurants")
+    .select("logo_url, cover_url")
+    .eq("id", restaurant.id)
+    .single();
+
+  const { url, error: uploadError } = await uploadImage(
+    supabase,
+    restaurant.id,
+    "brand",
+    kind,
+    file,
+  );
+  if (!url) {
+    console.error(uploadError);
+    return {
+      ok: false,
+      error: "No se pudo subir la imagen. Intenta de nuevo.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("restaurants")
+    .update(kind === "logo" ? { logo_url: url } : { cover_url: url })
+    .eq("id", restaurant.id);
+  if (error) return { ok: false, error: "No se pudo guardar la imagen." };
+
+  await deleteImageByUrl(supabase, current?.[column] ?? null);
+  updateTag(`menu:${restaurant.slug}`);
+  return { ok: true };
+}
+
+export async function removeBrandImage(
+  kind: BrandImage,
+): Promise<BrandImageResult> {
+  if (kind !== "logo" && kind !== "cover")
+    return { ok: false, error: "Tipo de imagen inválido." };
+
+  const { supabase, restaurant } = await requireRestaurant();
+  const column = COLUMN[kind];
+
+  const { data: current } = await supabase
+    .from("restaurants")
+    .select("logo_url, cover_url")
+    .eq("id", restaurant.id)
+    .single();
+
+  const { error } = await supabase
+    .from("restaurants")
+    .update(kind === "logo" ? { logo_url: null } : { cover_url: null })
+    .eq("id", restaurant.id);
+  if (error) return { ok: false, error: "No se pudo quitar la imagen." };
+
+  await deleteImageByUrl(supabase, current?.[column] ?? null);
+  updateTag(`menu:${restaurant.slug}`);
+  return { ok: true };
 }

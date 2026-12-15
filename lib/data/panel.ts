@@ -76,7 +76,7 @@ export async function getOwnerRestaurantDetails() {
 
   const { data, error } = await supabase
     .from("restaurants")
-    .select("name, tagline, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, theme")
+    .select("name, tagline, logo_url, cover_url, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, theme")
     .eq("id", restaurant.id)
     .single();
 

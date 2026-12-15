@@ -16,7 +16,24 @@ const initials = (name: string) => {
 
 export function MenuHeader({ restaurant }: Props) {
   return (
-    <header className="flex flex-col gap-3.5 bg-brand px-6 pb-7 pt-8 text-paper">
+    <header className="relative isolate flex flex-col gap-3.5 overflow-hidden bg-brand px-6 pb-7 pt-8 text-paper">
+      {restaurant.cover_url && (
+        <>
+          {/* Foto de portada de fondo + capa del color principal encima para que el texto se lea */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={restaurant.cover_url}
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 -z-10 size-full object-cover"
+          />
+          <div
+            className="absolute inset-0 -z-10 bg-brand/75"
+            aria-hidden="true"
+          />
+        </>
+      )}
+
       {restaurant.logo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

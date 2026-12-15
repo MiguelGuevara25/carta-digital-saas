@@ -6,8 +6,8 @@ import { PanelNav } from "@/components/panel/PanelNav";
 
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
-      <header className="border-b border-zinc-200 bg-white">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 print:bg-white">
+      <header className="border-b border-zinc-200 bg-white print:hidden">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
           <Suspense
             fallback={<span className="h-5 w-40 rounded bg-zinc-100" />}
