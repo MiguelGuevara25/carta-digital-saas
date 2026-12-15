@@ -53,7 +53,8 @@ async function QrContent() {
   const png = await QRCode.toDataURL(url, { ...options, width: 1024 });
   const svgHref = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
-  const isLocal = url.includes("localhost") || url.includes("192.168.");
+  // Solo un dominio público con https funciona en el celular de cualquier comensal
+  const isLocal = !url.startsWith("https://") || url.includes("localhost") || url.includes("192.168.");
 
   return (
     <div className="flex flex-col gap-6">
