@@ -16,7 +16,15 @@ export default function DishesPage() {
         >
           ← Volver
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Platos</h1>
+        <div className="mt-2 flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold">Platos</h1>
+          <Link
+            href="/panel/platos/nuevo"
+            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            + Nuevo plato
+          </Link>
+        </div>
         <p className="text-sm text-zinc-600">
           Marca como agotado lo que se acabó hoy. Tu carta se actualiza al
           instante.
@@ -63,15 +71,16 @@ async function DishList() {
                 className="flex items-center justify-between gap-4 py-3"
               >
                 <div className="min-w-0">
-                  <p
+                  <Link
+                    href={`/panel/platos/${dish.id}`}
                     className={
                       dish.is_available
-                        ? "font-medium"
-                        : "font-medium text-zinc-400 line-through"
+                        ? "font-medium hover:underline"
+                        : "font-medium text-zinc-400 line-through hover:underline"
                     }
                   >
                     {dish.name}
-                  </p>
+                  </Link>
                   <p className="text-sm text-zinc-500">
                     {formatPrice.format(dish.price)}
                     {!dish.is_visible && " · Oculto en la carta"}

@@ -28,3 +28,35 @@ export const getPanelContext = cache(async () => {
     restaurant, // null si la cuenta aún no tiene restaurante asignado
   };
 });
+
+// Un plato del dueño, para el formulario de edición (null si no existe o no es suyo).
+export async function getOwnerDish(dishId: string) {
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant) return null;
+
+  const { data, error } = await supabase
+    .from("dishes")
+    .select("id, name, description, price, category_id, tags, is_visible")
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+
+  // Un id con formato inválido también cae aquí: lo tratamos como "no existe"
+  if (error) return null;
+  return data;
+}
+
+// Las categorías del dueño, para el <select> del formulario.
+export async function getOwnerCategories() {
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant) return [];
+
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name")
+    .eq("restaurant_id", restaurant.id)
+    .order("position");
+
+  if (error) throw new Error(error.message);
+  return data;
+}

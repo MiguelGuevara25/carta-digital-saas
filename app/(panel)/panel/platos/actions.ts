@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { getPanelContext } from "@/lib/data/panel";
+import { dishFromFormData, dishSchema, type DishField } from "@/lib/validation/dish";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -41,4 +42,107 @@ export async function setDishAvailability(input: {
   updateTag(`menu:${restaurant.slug}`);
 
   return { ok: true };
+}
+
+// ---------- Editar un plato ----------
+
+export type DishFormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Partial<Record<DishField, string>>;
+};
+
+// Se usa con useActionState. `dishId` llega "pegado" con .bind() desde la página.
+export async function updateDish(
+  dishId: string,
+  _prevState: DishFormState,
+  formData: FormData
+): Promise<DishFormState> {
+  if (!z.uuid().safeParse(dishId).success) {
+    return { status: "error", message: "Plato inválido." };
+  }
+
+  // 1. Validar los campos del formulario
+  const parsed = dishSchema.safeParse(dishFromFormData(formData));
+  if (!parsed.success) {
+    const errors = z.flattenError(parsed.error).fieldErrors;
+    const fieldErrors: DishFormState["fieldErrors"] = {};
+    for (const [field, messages] of Object.entries(errors)) {
+      if (messages?.[0]) fieldErrors[field as DishField] = messages[0];
+    }
+    return { status: "error", message: "Revisa los campos marcados.", fieldErrors };
+  }
+
+  // 2. ¿Quién es y cuál es su restaurante?
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant) return { status: "error", message: "Tu cuenta no tiene un restaurante." };
+
+  // 3. Guardar
+  const { data, error } = await supabase
+    .from("dishes")
+    .update(parsed.data)
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .select("id");
+
+  if (error) {
+    // 23503 = la categoría no existe o es de otro restaurante (lo impide la llave foránea compuesta)
+    if (error.code === "23503") {
+      return { status: "error", message: "Esa categoría no es válida.", fieldErrors: { category_id: "Elige una categoría de tu carta." } };
+    }
+    return { status: "error", message: "No se pudo guardar. Intenta de nuevo." };
+  }
+  if (!data || data.length === 0) return { status: "error", message: "No encontramos ese plato." };
+
+  // 4. Refrescar la carta pública
+  updateTag(`menu:${restaurant.slug}`);
+
+  return { status: "success", message: "Plato guardado." };
+}
+
+// ---------- Crear un plato ----------
+
+export async function createDish(
+  _prevState: DishFormState,
+  formData: FormData
+): Promise<DishFormState> {
+  // 1. Validar (mismas reglas que al editar)
+  const parsed = dishSchema.safeParse(dishFromFormData(formData));
+  if (!parsed.success) {
+    const errors = z.flattenError(parsed.error).fieldErrors;
+    const fieldErrors: DishFormState["fieldErrors"] = {};
+    for (const [field, messages] of Object.entries(errors)) {
+      if (messages?.[0]) fieldErrors[field as DishField] = messages[0];
+    }
+    return { status: "error", message: "Revisa los campos marcados.", fieldErrors };
+  }
+
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant) return { status: "error", message: "Tu cuenta no tiene un restaurante." };
+
+  // 2. El plato nuevo va al final de su categoría
+  const { data: last } = await supabase
+    .from("dishes")
+    .select("position")
+    .eq("category_id", parsed.data.category_id)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  // 3. Insertar. Nuevo plato = disponible por defecto
+  const { error } = await supabase.from("dishes").insert({
+    ...parsed.data,
+    restaurant_id: restaurant.id,
+    position: (last?.position ?? 0) + 1,
+  });
+
+  if (error) {
+    if (error.code === "23503") {
+      return { status: "error", message: "Esa categoría no es válida.", fieldErrors: { category_id: "Elige una categoría de tu carta." } };
+    }
+    return { status: "error", message: "No se pudo crear el plato. Intenta de nuevo." };
+  }
+
+  updateTag(`menu:${restaurant.slug}`);
+  return { status: "success", message: "Plato creado." };
 }
