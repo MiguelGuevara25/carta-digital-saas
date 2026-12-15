@@ -29,6 +29,15 @@ export const getPanelContext = cache(async () => {
   };
 });
 
+// Para acciones y páginas que SÍ necesitan un restaurante.
+// Si la cuenta no tiene uno, no tiene sentido seguir: lanza un error.
+export async function requireRestaurant() {
+  const { supabase, restaurant } = await getPanelContext();
+  if (!restaurant)
+    throw new Error("Tu cuenta no tiene un restaurante asignado.");
+  return { supabase, restaurant };
+}
+
 // Un plato del dueño, para el formulario de edición (null si no existe o no es suyo).
 export async function getOwnerDish(dishId: string) {
   const { supabase, restaurant } = await getPanelContext();
