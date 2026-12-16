@@ -5,6 +5,7 @@ import { parseTheme, themeStyle } from "@/lib/theme";
 
 // Envuelve la carta y le aplica los colores y fuentes del restaurante.
 // Todo lo que esté adentro puede usar las clases bg-brand, text-ink, font-heading, etc.
+// [font-synthesis:none]: si una fuente no tiene negrita (p. ej. Anton), el navegador no la "inventa".
 export function MenuThemeRoot({
   theme,
   lang,
@@ -17,7 +18,7 @@ export function MenuThemeRoot({
   return (
     <div
       lang={lang}
-      className={`${fontVariables} min-h-screen bg-paper font-body text-ink antialiased`}
+      className={`${fontVariables} min-h-screen bg-paper font-body text-ink antialiased [font-synthesis:none]`}
       style={themeStyle(parseTheme(theme))}
     >
       {children}

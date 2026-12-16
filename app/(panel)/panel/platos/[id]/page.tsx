@@ -25,7 +25,7 @@ export default function EditDishPage(props: PageProps<"/panel/platos/[id]">) {
         >
           ← Volver a platos
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Editar plato</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Editar plato</h1>
       </div>
 
       <Suspense fallback={<p className="text-zinc-500">Cargando…</p>}>
@@ -49,7 +49,7 @@ async function EditDish({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 rounded-2xl bg-white p-6 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs">
         <div>
           <p className="font-medium">Foto del plato</p>
           <p className="text-sm text-zinc-600">
@@ -77,7 +77,7 @@ async function EditDish({
         submitLabel="Guardar cambios"
       />
 
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-white p-6">
+      <div className="flex items-center justify-between gap-4 border border-red-200 bg-white p-6">
         <div>
           <p className="font-medium">Eliminar plato</p>
           <p className="text-sm text-zinc-600">

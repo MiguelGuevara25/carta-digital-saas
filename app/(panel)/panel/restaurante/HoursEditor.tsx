@@ -63,7 +63,7 @@ export function HoursEditor({ initialWeek }: { initialWeek: Week }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm">
+    <form action={formAction} className="flex flex-col gap-4 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs">
       <div>
         <h2 className="font-semibold">Horario de atención</h2>
         <p className="text-sm text-zinc-600">

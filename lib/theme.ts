@@ -12,7 +12,17 @@ export type Theme = {
   text: string; // color del texto
   font_heading: FontName; // fuente de títulos
   font_body: FontName; // fuente de textos
+  // Cabecera de la carta: "color" = franja del color principal; "plain" = mismo fondo de la carta, nombre en color principal
+  header: HeaderStyle;
+  // Cómo se ven los platos: "cards" = tarjeta grande (una por fila); "grid" = cuadrícula de 2 columnas con ficha al tocar
+  layout: DishLayout;
 };
+
+export const DISH_LAYOUTS = ["cards", "grid"] as const;
+export type DishLayout = (typeof DISH_LAYOUTS)[number];
+
+export const HEADER_STYLES = ["color", "plain"] as const;
+export type HeaderStyle = (typeof HEADER_STYLES)[number];
 
 // Tema neutro: se usa cuando el restaurante no tiene tema o algún valor es inválido.
 export const DEFAULT_THEME: Theme = {
@@ -23,6 +33,8 @@ export const DEFAULT_THEME: Theme = {
   text: "#1F2937",
   font_heading: "Inter",
   font_body: "Inter",
+  header: "color",
+  layout: "cards",
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -50,6 +62,9 @@ export function parseTheme(raw: Json | null): Theme {
     text: color(t.text, d.text),
     font_heading: font(t.font_heading, d.font_heading),
     font_body: font(t.font_body, d.font_body),
+    // Los temas guardados antes de existir esta opción no la tienen → "color" (como se veían)
+    header: HEADER_STYLES.includes(t.header as HeaderStyle) ? (t.header as HeaderStyle) : d.header,
+    layout: DISH_LAYOUTS.includes(t.layout as DishLayout) ? (t.layout as DishLayout) : d.layout,
   };
 }
 

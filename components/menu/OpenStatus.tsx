@@ -20,18 +20,21 @@ export function OpenStatus({
   hours,
   timezone,
   locale,
+  tone = "onBrand",
 }: {
   hours: Json;
   timezone: string;
   locale: Locale;
+  tone?: "onBrand" | "onPaper"; // sobre la franja de color o sobre el fondo de la carta
 }) {
+  const soft = tone === "onBrand" ? "bg-on-brand/15" : "bg-ink/8";
   const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute);
 
   // Mientras carga en el navegador, reservamos el espacio para que nada "salte".
   if (minute === null) {
     return (
       <span
-        className="inline-block h-8 w-56 rounded-full bg-on-brand/10"
+        className={`inline-block h-8 w-56 rounded-full ${soft}`}
         aria-hidden="true"
       />
     );
@@ -45,7 +48,7 @@ export function OpenStatus({
   );
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-on-brand/15 px-3 py-1.5 text-sm font-medium">
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${soft}`}>
       <span
         className={`size-2 rounded-full ${status.isOpen ? "bg-green-300" : "bg-amber-300"}`}
         aria-hidden="true"

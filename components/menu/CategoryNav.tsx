@@ -69,11 +69,11 @@ export function CategoryNav({ categories, label }: Props) {
   return (
     <nav
       aria-label={label}
-      className="sticky top-0 z-10 border-b border-ink/10 bg-paper px-5 py-3"
+      className="sticky top-0 z-10 border-b border-ink/10 bg-paper px-5"
     >
       <div
         ref={scrollerRef}
-        className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-12"
+        className="no-scrollbar -mr-5 flex gap-5 overflow-x-auto pr-12"
         style={{ maskImage: fade, WebkitMaskImage: fade }}
       >
         {categories.map((category) => {
@@ -84,8 +84,10 @@ export function CategoryNav({ categories, label }: Props) {
               href={`#cat-${category.id}`}
               data-id={category.id}
               aria-current={isActive ? "true" : undefined}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
-                isActive ? "bg-brand text-on-brand" : "bg-surface text-brand"
+              className={`-mb-px flex min-h-12 shrink-0 items-center border-b-2 text-sm transition-colors ${
+                isActive
+                  ? "border-brand font-semibold text-brand"
+                  : "border-transparent font-medium text-ink/70"
               }`}
             >
               {category.name}

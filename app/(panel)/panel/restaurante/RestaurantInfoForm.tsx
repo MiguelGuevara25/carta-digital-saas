@@ -65,7 +65,7 @@ export function RestaurantInfoForm({
   });
 
   return (
-    <form action={formAction} className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm">
+    <form action={formAction} className="flex flex-col gap-6 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs">
       <section className="flex flex-col gap-4">
         <h2 className="font-semibold">Datos generales</h2>
         <Field {...field("name")} label="Nombre del restaurante" maxLength={60} />

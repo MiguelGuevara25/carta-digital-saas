@@ -31,7 +31,7 @@ export function LanguagesForm({
     <form
       id="idiomas"
       action={formAction}
-      className="flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm"
+      className="flex scroll-mt-6 flex-col gap-4 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs"
     >
       <div>
         <h2 className="font-semibold">Idiomas de la carta</h2>
@@ -49,7 +49,7 @@ export function LanguagesForm({
         {EXTRA_LOCALES.map((locale) => (
           <label
             key={locale}
-            className="flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200 px-3 py-1.5 text-sm has-checked:border-zinc-900 has-checked:bg-zinc-900 has-checked:text-white"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200/80 shadow-xs px-3 py-1.5 text-sm has-checked:border-zinc-900 has-checked:bg-zinc-900 has-checked:text-white"
           >
             <input
               type="checkbox"

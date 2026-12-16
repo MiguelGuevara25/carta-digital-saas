@@ -20,7 +20,7 @@ export default function NewDishPage() {
         >
           ← Volver a platos
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Nuevo plato</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nuevo plato</h1>
       </div>
 
       <Suspense fallback={<p className="text-zinc-500">Cargando…</p>}>
@@ -38,7 +38,7 @@ async function NewDish() {
 
   if (categories.length === 0) {
     return (
-      <p className="rounded-2xl bg-white p-6 text-sm text-zinc-600 shadow-sm">
+      <p className="rounded-2xl bg-white p-6 text-sm text-zinc-600 border border-zinc-200/80 shadow-xs">
         Primero crea una categoría (por ejemplo &quot;Entradas&quot;) para poder
         agregar platos.
       </p>

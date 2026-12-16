@@ -6,18 +6,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DISH_TAGS } from "@/lib/validation/dish";
+import { DISH_TAG_LIST } from "@/lib/tags";
 import type { Locale, Translations } from "@/lib/i18n";
 import { TranslationFields } from "@/components/panel/TranslationFields";
 import type { DishFormState } from "./actions";
-
-const TAG_LABELS: Record<(typeof DISH_TAGS)[number], string> = {
-  recomendado: "Recomendado",
-  picante: "Picante",
-  nuevo: "Nuevo",
-  vegetariano: "Vegetariano",
-  tradicional: "Tradicional",
-};
 
 type Props = {
   action: (state: DishFormState, formData: FormData) => Promise<DishFormState>;
@@ -68,7 +60,7 @@ export function DishForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm"
+      className="flex flex-col gap-5 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs"
     >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="name">Nombre</Label>
@@ -154,10 +146,10 @@ export function DishForm({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-medium">Etiquetas</legend>
         <div className="flex flex-wrap gap-2">
-          {DISH_TAGS.map((tag) => (
+          {DISH_TAG_LIST.map(({ key: tag, label }) => (
             <label
               key={tag}
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200 px-3 py-1.5 text-sm has-checked:border-zinc-900 has-checked:bg-zinc-900 has-checked:text-white"
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200/80 shadow-xs px-3 py-1.5 text-sm has-checked:border-zinc-900 has-checked:bg-zinc-900 has-checked:text-white"
             >
               <input
                 type="checkbox"
@@ -166,7 +158,7 @@ export function DishForm({
                 defaultChecked={defaultValues.tags.includes(tag)}
                 className="sr-only"
               />
-              {TAG_LABELS[tag]}
+              {label.es}
             </label>
           ))}
         </div>

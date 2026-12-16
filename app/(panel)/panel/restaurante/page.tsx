@@ -20,7 +20,7 @@ export default function RestaurantPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Mi restaurante</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Mi restaurante</h1>
         <p className="text-sm text-zinc-600">
           Lo que tus clientes ven en la portada y en los botones de contacto de
           tu carta.
@@ -43,7 +43,7 @@ async function RestaurantDetails() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm">
+      <section className="flex flex-col gap-6 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs">
         <div>
           <h2 className="font-semibold">Logo y portada</h2>
           <p className="text-sm text-zinc-600">

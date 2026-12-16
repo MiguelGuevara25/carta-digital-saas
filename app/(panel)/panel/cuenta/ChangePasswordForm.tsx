@@ -31,7 +31,7 @@ export function ChangePasswordForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm"
+      className="flex flex-col gap-5 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs"
     >
       <div>
         <h2 className="font-semibold">Cambiar contraseña</h2>

@@ -176,6 +176,8 @@ export async function updateTheme(
     text: get("text"),
     font_heading: get("font_heading"),
     font_body: get("font_body"),
+    header: get("header"),
+    layout: get("layout"),
   });
 
   if (!parsed.success) {

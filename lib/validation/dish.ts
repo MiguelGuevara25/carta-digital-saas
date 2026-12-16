@@ -1,7 +1,6 @@
 import { z } from "zod";
-
-// Etiquetas que el dueño puede elegir (deben coincidir con las de components/menu/DishCard.tsx)
-export const DISH_TAGS = ["recomendado", "picante", "nuevo", "vegetariano", "tradicional"] as const;
+// Etiquetas que el dueño puede elegir: la lista vive en lib/tags.ts
+import { DISH_TAGS } from "@/lib/tags";
 
 export const dishSchema = z.object({
   name: z

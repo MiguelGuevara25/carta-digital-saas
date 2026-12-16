@@ -12,7 +12,7 @@ export default function QrPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="print:hidden">
-        <h1 className="text-2xl font-semibold">Código QR</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Código QR</h1>
         <p className="text-sm text-zinc-600">
           Imprímelo y ponlo en tus mesas, en la entrada o en tus redes. Siempre
           lleva a tu carta actualizada.

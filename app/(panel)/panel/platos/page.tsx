@@ -19,7 +19,7 @@ export default function DishesPage() {
           ← Volver
         </Link>
         <div className="mt-2 flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold">Platos</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Platos</h1>
           <Link
             href="/panel/platos/nuevo"
             className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white"

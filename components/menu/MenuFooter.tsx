@@ -57,16 +57,16 @@ export function MenuFooter({ restaurant, locale }: Props) {
   ].filter((s) => s.value);
 
   return (
-    <footer className="flex flex-col gap-5 bg-brand px-6 pb-8 pt-7 text-on-brand">
+    <footer className="mt-4 flex flex-col gap-5 bg-surface px-6 pb-8 pt-7 text-ink">
       <section className="flex flex-col gap-2.5">
-        <h2 className="flex items-center gap-2 font-heading text-xl font-semibold">
+        <h2 className="flex items-center gap-2 font-heading text-xl font-semibold text-brand">
           <svg {...iconProps}>
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
           </svg>
           {t.hoursTitle}
         </h2>
-        <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm text-on-brand/85">
+        <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm text-ink/80">
           {week.map((row) => (
             <div key={row.days} className="contents">
               <dt>{row.days}</dt>
@@ -85,7 +85,7 @@ export function MenuFooter({ restaurant, locale }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={s.name}
-              className="flex size-11 items-center justify-center rounded-full border border-on-brand/30"
+              className="flex size-11 items-center justify-center rounded-full border border-ink/20"
             >
               {s.icon}
             </a>
@@ -93,7 +93,7 @@ export function MenuFooter({ restaurant, locale }: Props) {
         </div>
       )}
 
-      <p className="text-xs text-on-brand/70">
+      <p className="text-xs text-ink/65">
         {t.poweredBy}{" "}
         <a
           href="https://encodev.site"

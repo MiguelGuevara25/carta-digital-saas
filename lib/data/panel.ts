@@ -17,7 +17,7 @@ export const getPanelContext = cache(async () => {
   // el filtro por owner_id es para traer el suyo y no otros activos públicos.
   const { data: restaurant, error } = await supabase
     .from("restaurants")
-    .select("id, slug, name, is_active, currency, languages")
+    .select("id, slug, name, is_active, currency, languages, timezone")
     .eq("owner_id", claims.sub)
     .maybeSingle();
 

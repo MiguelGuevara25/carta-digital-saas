@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,63 @@ const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
 ];
 
 // Combinaciones listas para empezar rápido
-const PRESETS: { name: string; theme: Theme }[] = [
+// Los presets no traen "layout": al elegir uno se mantiene la vista de platos que ya tenías
+const PRESETS: { name: string; theme: Omit<Theme, "layout"> }[] = [
+  {
+    // Oscuro y elegante: negro con dorado (parrillas, bares, cocina de autor)
+    name: "Nocturno",
+    theme: {
+      primary: "#D4A64A",
+      background: "#111111",
+      surface: "#1E1C19",
+      accent: "#D4A64A",
+      text: "#F3EEE4",
+      font_heading: "Playfair Display",
+      font_body: "Inter",
+      header: "plain",
+    },
+  },
+  {
+    // Fresco y natural: blanco con verde oliva (cafeterías, bowls, comida saludable)
+    name: "Orgánico",
+    theme: {
+      primary: "#4B6B3C",
+      background: "#FAFAF6",
+      surface: "#EEF1E6",
+      accent: "#4B6B3C",
+      text: "#2B2F26",
+      font_heading: "Fraunces",
+      font_body: "DM Sans",
+      header: "plain",
+    },
+  },
+  {
+    // Vibrante: franja naranja arriba (hamburguesas, tapas, comida al paso)
+    name: "Urbano",
+    theme: {
+      primary: "#C4471F",
+      background: "#FFFFFF",
+      surface: "#FBEDE6",
+      accent: "#C4471F",
+      text: "#1F1A17",
+      font_heading: "Poppins",
+      font_body: "Inter",
+      header: "color",
+    },
+  },
+  {
+    name: "Terracota",
+    theme: {
+      primary: "#A84F38",
+      background: "#FBF5EE",
+      surface: "#F3E5D8",
+      accent: "#A84F38",
+      text: "#3A2A22",
+      font_heading: "Poppins",
+      font_body: "Inter",
+      header: "color",
+    },
+  },
   {
     name: "Selva",
     theme: {
@@ -39,6 +95,7 @@ const PRESETS: { name: string; theme: Theme }[] = [
       text: "#26312A",
       font_heading: "Fraunces",
       font_body: "DM Sans",
+      header: "color",
     },
   },
   {
@@ -51,30 +108,7 @@ const PRESETS: { name: string; theme: Theme }[] = [
       text: "#1B2B34",
       font_heading: "Poppins",
       font_body: "Inter",
-    },
-  },
-  {
-    name: "Café",
-    theme: {
-      primary: "#3B2A20",
-      background: "#FAF6F1",
-      surface: "#EADFD3",
-      accent: "#9A5B13",
-      text: "#2B211B",
-      font_heading: "Playfair Display",
-      font_body: "Inter",
-    },
-  },
-  {
-    name: "Moderno",
-    theme: {
-      primary: "#18181B",
-      background: "#FFFFFF",
-      surface: "#F1F1F3",
-      accent: "#DC2626",
-      text: "#18181B",
-      font_heading: "Inter",
-      font_body: "Inter",
+      header: "color",
     },
   },
   {
@@ -88,6 +122,7 @@ const PRESETS: { name: string; theme: Theme }[] = [
       text: "#F7EFE6",
       font_heading: "Poppins",
       font_body: "Inter",
+      header: "plain",
     },
   },
 ];
@@ -136,9 +171,15 @@ export function ThemeEditor({
     );
 
   return (
+    // Se envía con onSubmit (y no con action={...}) a propósito: con action, React "resetea" el formulario
+    // al terminar de guardar y los radios vuelven a su valor inicial aunque el estado diga otra cosa.
     <form
-      action={formAction}
-      className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className="flex flex-col gap-6 rounded-2xl bg-white p-6 border border-zinc-200/80 shadow-xs"
     >
       <div>
         <h2 className="font-semibold">Apariencia de la carta</h2>
@@ -154,17 +195,17 @@ export function ThemeEditor({
           <button
             key={preset.name}
             type="button"
-            onClick={() => setTheme(preset.theme)}
-            className="flex items-center gap-2 rounded-full border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:border-zinc-900"
+            onClick={() => setTheme((prev) => ({ ...preset.theme, layout: prev.layout }))}
+            className="flex items-center gap-2 rounded-full border border-zinc-200/80 shadow-xs px-3 py-1.5 text-sm font-medium hover:border-zinc-900"
           >
             <span className="flex -space-x-1" aria-hidden="true">
               {[
                 preset.theme.primary,
                 preset.theme.accent,
                 preset.theme.background,
-              ].map((c) => (
+              ].map((c, i) => (
                 <span
-                  key={c}
+                  key={i} // posición fija (principal, acento, fondo): dos pueden tener el mismo color
                   className="size-4 rounded-full border border-white"
                   style={{ background: c }}
                 />
@@ -186,7 +227,7 @@ export function ThemeEditor({
                 name={key}
                 value={theme[key]}
                 onChange={(e) => set(key, e.target.value.toUpperCase())}
-                className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-zinc-200 bg-white p-1"
+                className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-zinc-200/80 shadow-xs bg-white p-1"
               />
               <div className="min-w-0">
                 <Label htmlFor={`color-${key}`}>
@@ -226,6 +267,56 @@ export function ThemeEditor({
             ))}
           </div>
 
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-sm font-medium">Cabecera</legend>
+            {(
+              [
+                ["color", "Franja de color", "El nombre va sobre el color principal"],
+                ["plain", "Sin franja", "Mismo fondo de la carta, nombre en color principal"],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <label key={value} className="flex items-start gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="header"
+                  value={value}
+                  checked={theme.header === value}
+                  onChange={() => set("header", value)}
+                  className="mt-1"
+                />
+                <span>
+                  {label}
+                  <span className="block text-xs text-zinc-500">{hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-sm font-medium">Vista de platos</legend>
+            {(
+              [
+                ["cards", "Tarjeta grande", "Una foto grande por fila. Ideal si pocos platos tienen foto"],
+                ["grid", "Cuadrícula", "Dos platos por fila; al tocar uno se abre su ficha. Ideal si casi todos tienen foto"],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <label key={value} className="flex items-start gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="layout"
+                  value={value}
+                  checked={theme.layout === value}
+                  onChange={() => set("layout", value)}
+                  className="mt-1"
+                />
+                <span>
+                  {label}
+                  <span className="block text-xs text-zinc-500">{hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
           {warnings.length > 0 && (
             <ul className="flex flex-col gap-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               {warnings.map((w) => (
@@ -235,41 +326,37 @@ export function ThemeEditor({
           )}
         </div>
 
-        {/* Vista previa: usa las MISMAS clases que la carta real (bg-brand, text-ink, font-heading…) */}
+        {/* Vista previa: usa las MISMAS clases que la carta real (bg-paper, text-ink, font-heading…) */}
         <div
-          className={`${fontVariables} overflow-hidden rounded-2xl border border-zinc-200 bg-paper font-body text-ink`}
+          className={`${fontVariables} overflow-hidden rounded-xl border border-zinc-200/80 shadow-xs bg-paper font-body text-ink [font-synthesis:none]`}
           style={themeStyle(theme)}
           aria-label="Vista previa de la carta"
         >
-          <div className="flex flex-col gap-1 bg-brand px-4 pb-4 pt-5 text-on-brand">
-            <p className="font-heading text-xl font-semibold leading-tight">
+          <div
+            className={`px-4 pb-3 pt-4 text-center ${
+              theme.header === "color" ? "bg-brand text-on-brand" : "text-brand"
+            }`}
+          >
+            <p className="font-heading text-lg font-semibold uppercase leading-tight tracking-wide">
               {restaurantName}
             </p>
-            <span className="mt-1 w-fit rounded-full bg-on-brand/15 px-2 py-0.5 text-[11px]">
-              ● Abierto ahora
-            </span>
+            <p className="text-[10px] uppercase tracking-[0.12em] opacity-80">Abierto ahora</p>
           </div>
-          <div className="flex gap-1.5 px-3 pt-3">
-            <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-medium text-on-brand">
-              Entradas
-            </span>
-            <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-brand">
-              Fondos
-            </span>
+          <div className="flex gap-3 border-b border-ink/10 px-3 text-[11px]">
+            <span className="border-b-2 border-brand py-1.5 font-semibold text-brand">Entradas</span>
+            <span className="py-1.5 text-ink/70">Fondos</span>
           </div>
-          <div className="flex flex-col gap-1 px-3 py-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="font-heading text-sm font-semibold text-brand">
-                Plato de ejemplo
-              </p>
-              <p className="text-sm font-bold text-brand">S/ 25.00</p>
+          <div className="p-3">
+            <div className="flex flex-col gap-1 rounded-xl bg-card-soft p-3 ring-1 ring-ink/5">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-heading text-sm font-semibold">Plato de ejemplo</p>
+                <p className="text-sm font-bold text-brand">S/ 25.00</p>
+              </div>
+              <p className="text-xs text-ink/75">Así se verá la descripción de tus platos.</p>
+              <span className="w-fit rounded-full bg-highlight/15 px-2 py-0.5 text-[10px] font-medium text-highlight-ink">
+                Recomendado
+              </span>
             </div>
-            <p className="text-xs text-ink/80">
-              Así se verá la descripción de tus platos.
-            </p>
-            <span className="w-fit rounded-full bg-highlight/15 px-2 py-0.5 text-[10px] font-medium text-highlight-ink">
-              Recomendado
-            </span>
           </div>
           <div className="px-3 pb-3">
             <div className="rounded-lg bg-highlight py-2 text-center text-xs font-medium text-on-highlight">

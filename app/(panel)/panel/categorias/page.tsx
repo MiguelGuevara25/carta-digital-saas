@@ -20,7 +20,7 @@ export default function CategoriesPage() {
         >
           ← Volver
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Categorías</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Categorías</h1>
         <p className="text-sm text-zinc-600">
           Las secciones de tu carta: Entradas, Fondos, Bebidas…
         </p>
