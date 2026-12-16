@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/panel/categorias", label: "Categorías" },
   { href: "/panel/restaurante", label: "Mi restaurante" },
   { href: "/panel/qr", label: "Código QR" },
+  { href: "/panel/cuenta", label: "Mi cuenta" },
 ];
 
 // Menú del panel. Resalta la sección en la que estás.
