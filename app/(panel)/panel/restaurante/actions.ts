@@ -2,7 +2,12 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
-import { requireRestaurant } from "@/lib/data/panel";
+import { extraLocales, requireRestaurant } from "@/lib/data/panel";
+import { DEFAULT_LOCALE, EXTRA_LOCALES, isLocale } from "@/lib/i18n";
+import {
+  mergeTranslations,
+  translationsFromFormData,
+} from "@/lib/validation/translations";
 import {
   restaurantInfoFromFormData,
   restaurantInfoSchema,
@@ -45,11 +50,26 @@ export async function updateRestaurantInfo(
 
   const { supabase, restaurant } = await requireRestaurant();
 
+  // Traducción de la frase (inglés, etc.), junto con lo ya guardado
+  const translations = translationsFromFormData(formData, extraLocales(restaurant), {
+    tagline: 100,
+  });
+  if (!translations.ok) return { status: "error", message: translations.error, values };
+
+  const { data: current } = await supabase
+    .from("restaurants")
+    .select("translations")
+    .eq("id", restaurant.id)
+    .single();
+
   // Solo estas columnas: el dueño NUNCA puede cambiar slug, owner_id, is_active ni currency
   // (además, la base de datos lo impide con permisos por columna, ver SQL del paso 9)
   const { error } = await supabase
     .from("restaurants")
-    .update(parsed.data)
+    .update({
+      ...parsed.data,
+      translations: mergeTranslations(current?.translations, translations.value),
+    })
     .eq("id", restaurant.id);
 
   if (error)
@@ -61,6 +81,35 @@ export async function updateRestaurantInfo(
 
   updateTag(`menu:${restaurant.slug}`);
   return { status: "success", message: "Datos guardados." };
+}
+
+// ---------- Idiomas de la carta ----------
+
+export type LanguagesFormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
+
+export async function updateLanguages(
+  _prevState: LanguagesFormState,
+  formData: FormData,
+): Promise<LanguagesFormState> {
+  // Solo idiomas que conocemos; el español (principal) siempre va primero
+  const chosen = formData.getAll("languages").map(String);
+  if (!chosen.every(isLocale)) return { status: "error", message: "Idioma no válido." };
+  const languages = [DEFAULT_LOCALE, ...EXTRA_LOCALES.filter((l) => chosen.includes(l))];
+
+  const { supabase, restaurant } = await requireRestaurant();
+
+  const { error } = await supabase
+    .from("restaurants")
+    .update({ languages })
+    .eq("id", restaurant.id);
+
+  if (error) return { status: "error", message: "No se pudo guardar. Intenta de nuevo." };
+
+  updateTag(`menu:${restaurant.slug}`);
+  return { status: "success", message: "Idiomas guardados." };
 }
 
 // ---------- Horario ----------

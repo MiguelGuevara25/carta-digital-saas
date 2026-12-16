@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import type { Menu } from "@/lib/data/menu";
 import { directionsUrl, phoneUrl, whatsappUrl } from "@/lib/links";
+import { MESSAGES, type Locale } from "@/lib/i18n";
 
-type Props = { restaurant: Menu["restaurant"] };
+type Props = { restaurant: Menu["restaurant"]; locale: Locale };
 type Action = {
   label: string;
   href: string;
@@ -23,14 +24,18 @@ const iconProps = {
 };
 
 // Botones de contacto: solo aparecen los que el restaurante tiene configurados.
-export function ContactBar({ restaurant }: Props) {
+export function ContactBar({ restaurant, locale }: Props) {
+  const t = MESSAGES[locale];
   const directions = directionsUrl(restaurant.maps_url, restaurant.address);
 
   const actions: Action[] = [];
   if (restaurant.whatsapp) {
     actions.push({
-      label: "WhatsApp",
-      href: whatsappUrl(restaurant.whatsapp, restaurant.name),
+      label: t.whatsapp,
+      href: whatsappUrl(
+        restaurant.whatsapp,
+        t.whatsappMessage(restaurant.name),
+      ),
       primary: true,
       icon: (
         <svg {...iconProps}>
@@ -41,7 +46,7 @@ export function ContactBar({ restaurant }: Props) {
   }
   if (directions) {
     actions.push({
-      label: "Cómo llegar",
+      label: t.directions,
       href: directions,
       icon: (
         <svg {...iconProps}>
@@ -53,7 +58,7 @@ export function ContactBar({ restaurant }: Props) {
   }
   if (restaurant.phone) {
     actions.push({
-      label: "Llamar",
+      label: t.call,
       href: phoneUrl(restaurant.phone),
       icon: (
         <svg {...iconProps}>
@@ -67,7 +72,7 @@ export function ContactBar({ restaurant }: Props) {
 
   return (
     <nav
-      aria-label="Contacto"
+      aria-label={t.contactLabel}
       className="grid gap-2 px-5 pb-1 pt-4"
       style={{
         gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))`,

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Json } from "@/lib/database.types";
 import { getOpenStatus } from "@/lib/hours";
+import type { Locale } from "@/lib/i18n";
 
 // El estado "Abierto / Cerrado" se calcula en el NAVEGADOR, no en el servidor:
 // la carta está en caché por horas, así que si se calculara en el servidor quedaría desactualizado.
@@ -18,9 +19,11 @@ const getServerMinute = () => null; // en el servidor no sabemos la hora del com
 export function OpenStatus({
   hours,
   timezone,
+  locale,
 }: {
   hours: Json;
   timezone: string;
+  locale: Locale;
 }) {
   const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute);
 
@@ -34,7 +37,12 @@ export function OpenStatus({
     );
   }
 
-  const status = getOpenStatus(hours, timezone, new Date(minute * 60_000));
+  const status = getOpenStatus(
+    hours,
+    timezone,
+    new Date(minute * 60_000),
+    locale,
+  );
 
   return (
     <span className="inline-flex items-center gap-2 rounded-full bg-on-brand/15 px-3 py-1.5 text-sm font-medium">

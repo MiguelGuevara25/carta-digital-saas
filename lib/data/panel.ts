@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_LOCALE, menuLocales, type Locale } from "@/lib/i18n";
 
 // Datos básicos del panel: quién inició sesión y cuál es su restaurante.
 // `cache` hace que, aunque el layout y la página la llamen, en cada visita se ejecute UNA sola vez.
@@ -16,7 +17,7 @@ export const getPanelContext = cache(async () => {
   // el filtro por owner_id es para traer el suyo y no otros activos públicos.
   const { data: restaurant, error } = await supabase
     .from("restaurants")
-    .select("id, slug, name, is_active, currency")
+    .select("id, slug, name, is_active, currency, languages")
     .eq("owner_id", claims.sub)
     .maybeSingle();
 
@@ -28,6 +29,11 @@ export const getPanelContext = cache(async () => {
     restaurant, // null si la cuenta aún no tiene restaurante asignado
   };
 });
+
+// Idiomas extra que el dueño activó (sin el español), en orden. Ej: ["en"]
+export function extraLocales(restaurant: { languages: string[] }): Locale[] {
+  return menuLocales(restaurant.languages).filter((l) => l !== DEFAULT_LOCALE);
+}
 
 // Para acciones y páginas que SÍ necesitan un restaurante.
 // Si la cuenta no tiene uno, no tiene sentido seguir: lanza un error.
@@ -45,7 +51,7 @@ export async function getOwnerDish(dishId: string) {
 
   const { data, error } = await supabase
     .from("dishes")
-    .select("id, name, description, price, category_id, tags, is_visible, image_url")
+    .select("id, name, description, price, category_id, tags, is_visible, image_url, translations")
     .eq("id", dishId)
     .eq("restaurant_id", restaurant.id)
     .maybeSingle();
@@ -76,7 +82,7 @@ export async function getOwnerRestaurantDetails() {
 
   const { data, error } = await supabase
     .from("restaurants")
-    .select("name, tagline, logo_url, cover_url, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, theme")
+    .select("name, tagline, logo_url, cover_url, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, theme, languages, translations")
     .eq("id", restaurant.id)
     .single();
 

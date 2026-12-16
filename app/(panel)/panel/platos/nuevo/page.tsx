@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getOwnerCategories } from "@/lib/data/panel";
+import {
+  extraLocales,
+  getOwnerCategories,
+  requireRestaurant,
+} from "@/lib/data/panel";
 import { createDish } from "../actions";
 import { DishForm } from "../DishForm";
 
@@ -27,7 +31,10 @@ export default function NewDishPage() {
 }
 
 async function NewDish() {
-  const categories = await getOwnerCategories();
+  const [categories, { restaurant }] = await Promise.all([
+    getOwnerCategories(),
+    requireRestaurant(),
+  ]);
 
   if (categories.length === 0) {
     return (
@@ -42,6 +49,7 @@ async function NewDish() {
     <DishForm
       action={createDish}
       categories={categories}
+      locales={extraLocales(restaurant)}
       submitLabel="Crear plato"
       defaultValues={{
         name: "",
@@ -50,6 +58,7 @@ async function NewDish() {
         category_id: categories[0].id,
         tags: [],
         is_visible: true,
+        translations: {},
       }}
     />
   );

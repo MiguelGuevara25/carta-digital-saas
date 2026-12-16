@@ -1,7 +1,13 @@
 import type { Menu } from "@/lib/data/menu";
+import { MESSAGES, type Locale } from "@/lib/i18n";
 import { OpenStatus } from "./OpenStatus";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
-type Props = { restaurant: Menu["restaurant"] };
+type Props = {
+  restaurant: Menu["restaurant"];
+  locale: Locale;
+  locales: Locale[]; // idiomas activados (para el selector)
+};
 
 // "Sabor Amazónico" → "SA" (se usa si el restaurante no tiene logo)
 const initials = (name: string) => {
@@ -14,7 +20,9 @@ const initials = (name: string) => {
     .toUpperCase();
 };
 
-export function MenuHeader({ restaurant }: Props) {
+export function MenuHeader({ restaurant, locale, locales }: Props) {
+  const t = MESSAGES[locale];
+
   return (
     <header className="relative isolate flex flex-col gap-3.5 overflow-hidden bg-brand px-6 pb-7 pt-8 text-on-brand">
       {restaurant.cover_url && (
@@ -34,11 +42,19 @@ export function MenuHeader({ restaurant }: Props) {
         </>
       )}
 
+      <div className="absolute right-4 top-4">
+        <LanguageSwitcher
+          slug={restaurant.slug}
+          locales={locales}
+          current={locale}
+        />
+      </div>
+
       {restaurant.logo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={restaurant.logo_url}
-          alt={`Logo de ${restaurant.name}`}
+          alt={t.logoAlt(restaurant.name)}
           className="size-16 rounded-full object-cover"
         />
       ) : (
@@ -56,7 +72,11 @@ export function MenuHeader({ restaurant }: Props) {
       )}
 
       <div>
-        <OpenStatus hours={restaurant.hours} timezone={restaurant.timezone} />
+        <OpenStatus
+          hours={restaurant.hours}
+          timezone={restaurant.timezone}
+          locale={locale}
+        />
       </div>
 
       {restaurant.address && (

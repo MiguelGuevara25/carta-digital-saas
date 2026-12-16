@@ -1,5 +1,9 @@
 import { Suspense } from "react";
-import { getOwnerRestaurantDetails } from "@/lib/data/panel";
+import {
+  extraLocales,
+  getOwnerRestaurantDetails,
+  requireRestaurant,
+} from "@/lib/data/panel";
 import { RestaurantInfoForm } from "./RestaurantInfoForm";
 import { ImageUploader } from "@/components/panel/ImageUploader";
 import { removeBrandImage, uploadBrandImage } from "./actions";
@@ -7,6 +11,8 @@ import { HoursEditor } from "./HoursEditor";
 import { toEditableWeek } from "@/lib/hours";
 import { ThemeEditor } from "./ThemeEditor";
 import { parseTheme } from "@/lib/theme";
+import { parseTranslations } from "@/lib/i18n";
+import { LanguagesForm } from "./LanguagesForm";
 
 export const metadata = { title: "Mi restaurante | Panel" };
 
@@ -29,7 +35,11 @@ export default function RestaurantPage() {
 }
 
 async function RestaurantDetails() {
-  const details = await getOwnerRestaurantDetails();
+  const [details, { restaurant }] = await Promise.all([
+    getOwnerRestaurantDetails(),
+    requireRestaurant(),
+  ]);
+  const locales = extraLocales(details);
 
   return (
     <div className="flex flex-col gap-6">
@@ -79,7 +89,11 @@ async function RestaurantDetails() {
           facebook: details.facebook,
           tiktok: details.tiktok,
         }}
+        locales={locales}
+        translations={parseTranslations(details.translations)}
       />
+
+      <LanguagesForm enabled={locales} slug={restaurant.slug} />
 
       <HoursEditor initialWeek={toEditableWeek(details.hours)} />
 

@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { categories: { id: string; name: string }[] };
+type Props = {
+  categories: { id: string; name: string }[];
+  label: string; // texto para lectores de pantalla, en el idioma de la carta
+};
 
 // Fila de categorías fija arriba:
 // - se desliza de derecha a izquierda, sin barra de scroll visible
 // - las categorías que no entran se desvanecen a la derecha (y el desvanecimiento se quita al llegar al final)
 // - resalta la categoría que estás viendo mientras haces scroll en la carta
-export function CategoryNav({ categories }: Props) {
+export function CategoryNav({ categories, label }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState(categories[0]?.id);
   const [atEnd, setAtEnd] = useState(false);
@@ -65,7 +68,7 @@ export function CategoryNav({ categories }: Props) {
 
   return (
     <nav
-      aria-label="Categorías de la carta"
+      aria-label={label}
       className="sticky top-0 z-10 border-b border-ink/10 bg-paper px-5 py-3"
     >
       <div

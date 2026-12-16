@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { supabasePublic } from "@/lib/supabase/public";
 
 // Trae el restaurante con sus categorías y platos, ya ordenados.
+// Trae TODOS los idiomas (columna `translations`): una sola caché sirve para /demo y /demo/en.
 // RLS ya filtra lo que no es público (restaurantes inactivos, categorías y platos ocultos).
 export async function getMenuBySlug(slug: string) {
   "use cache";
@@ -12,7 +13,7 @@ export async function getMenuBySlug(slug: string) {
   const { data: restaurant, error } = await supabasePublic
     .from("restaurants")
     .select(
-      "id, slug, name, tagline, logo_url, cover_url, theme, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, currency, timezone"
+      "id, slug, name, tagline, logo_url, cover_url, theme, whatsapp, phone, address, maps_url, instagram, facebook, tiktok, hours, currency, timezone, languages, translations"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -24,7 +25,7 @@ export async function getMenuBySlug(slug: string) {
   const { data: categories, error: catError } = await supabasePublic
     .from("categories")
     .select(
-      "id, name, dishes(id, name, description, price, image_url, tags, is_available, position)"
+      "id, name, translations, dishes(id, name, description, price, image_url, tags, is_available, position, translations)"
     )
     .eq("restaurant_id", restaurant.id)
     .order("position")

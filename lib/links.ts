@@ -2,8 +2,8 @@
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
-export function whatsappUrl(number: string, restaurantName: string) {
-  const text = `Hola ${restaurantName}, vi su carta digital y quisiera hacer una consulta.`;
+// `text` es el mensaje que aparece ya escrito (en el idioma de la carta).
+export function whatsappUrl(number: string, text: string) {
   return `https://wa.me/${digits(number)}?text=${encodeURIComponent(text)}`;
 }
 

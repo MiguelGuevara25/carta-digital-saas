@@ -1,8 +1,9 @@
 import type { Menu } from "@/lib/data/menu";
 import { formatWeek } from "@/lib/hours";
 import { socialUrl } from "@/lib/links";
+import { MESSAGES, type Locale } from "@/lib/i18n";
 
-type Props = { restaurant: Menu["restaurant"] };
+type Props = { restaurant: Menu["restaurant"]; locale: Locale };
 
 const iconProps = {
   "aria-hidden": true,
@@ -16,8 +17,9 @@ const iconProps = {
   strokeLinejoin: "round" as const,
 };
 
-export function MenuFooter({ restaurant }: Props) {
-  const week = formatWeek(restaurant.hours);
+export function MenuFooter({ restaurant, locale }: Props) {
+  const t = MESSAGES[locale];
+  const week = formatWeek(restaurant.hours, locale);
 
   const socials = [
     {
@@ -62,7 +64,7 @@ export function MenuFooter({ restaurant }: Props) {
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
           </svg>
-          Horario
+          {t.hoursTitle}
         </h2>
         <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm text-on-brand/85">
           {week.map((row) => (
@@ -92,7 +94,7 @@ export function MenuFooter({ restaurant }: Props) {
       )}
 
       <p className="text-xs text-on-brand/70">
-        Carta digital por{" "}
+        {t.poweredBy}{" "}
         <a
           href="https://encodev.site"
           target="_blank"

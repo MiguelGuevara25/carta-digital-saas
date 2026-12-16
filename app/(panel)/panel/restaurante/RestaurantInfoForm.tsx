@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateRestaurantInfo, type RestaurantFormState } from "./actions";
 import type { RestaurantInfoField } from "@/lib/validation/restaurant";
+import type { Locale, Translations } from "@/lib/i18n";
+import { TranslationFields } from "@/components/panel/TranslationFields";
 
 type Values = Record<RestaurantInfoField, string | null>;
 
@@ -34,7 +36,15 @@ function Field({
   );
 }
 
-export function RestaurantInfoForm({ defaultValues }: { defaultValues: Values }) {
+export function RestaurantInfoForm({
+  defaultValues,
+  locales,
+  translations,
+}: {
+  defaultValues: Values;
+  locales: Locale[]; // idiomas extra activados
+  translations: Translations;
+}) {
   const [state, formAction, isPending] = useActionState(
     async (prevState: RestaurantFormState, formData: FormData) => {
       const result = await updateRestaurantInfo(prevState, formData);
@@ -60,6 +70,19 @@ export function RestaurantInfoForm({ defaultValues }: { defaultValues: Values })
         <h2 className="font-semibold">Datos generales</h2>
         <Field {...field("name")} label="Nombre del restaurante" maxLength={60} />
         <Field {...field("tagline")} label="Frase" placeholder="Ej: Sabores auténticos de la selva" maxLength={100} />
+        <TranslationFields
+          locales={locales}
+          values={translations}
+          showEmptyHint={false}
+          fields={[
+            {
+              name: "tagline",
+              label: "Frase",
+              maxLength: 100,
+              placeholder: defaultValues.tagline ?? undefined,
+            },
+          ]}
+        />
       </section>
 
       <section className="flex flex-col gap-4">

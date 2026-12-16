@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireRestaurant } from "@/lib/data/panel";
+import { extraLocales, requireRestaurant } from "@/lib/data/panel";
+import { LOCALES, missingTranslations, parseTranslations } from "@/lib/i18n";
 import { Card, CardContent } from "@/components/ui/card";
 import { NewCategoryForm } from "./NewCategoryForm";
 import { VisibilitySwitch } from "./VisibilitySwitch";
@@ -41,11 +42,13 @@ async function CategoryList() {
 
   const { data: categories, error } = await supabase
     .from("categories")
-    .select("id, name, is_visible, dishes(count)")
+    .select("id, name, is_visible, translations, dishes(count)")
     .eq("restaurant_id", restaurant.id)
     .order("position");
 
   if (error) throw new Error(error.message);
+
+  const locales = extraLocales(restaurant);
 
   if (categories.length === 0) {
     return (
@@ -57,6 +60,7 @@ async function CategoryList() {
     <div className="flex flex-col gap-3">
       {categories.map((category) => {
         const dishCount = category.dishes[0]?.count ?? 0;
+        const missing = missingTranslations(category.translations, locales);
 
         return (
           <Card key={category.id}>
@@ -74,6 +78,8 @@ async function CategoryList() {
                 <p className="text-sm text-zinc-500">
                   {dishCount} {dishCount === 1 ? "plato" : "platos"}
                   {!category.is_visible && " · Oculta en la carta"}
+                  {missing.length > 0 &&
+                    ` · Sin traducir: ${missing.map((l) => LOCALES[l].short).join(", ")}`}
                 </p>
               </div>
 
@@ -86,6 +92,8 @@ async function CategoryList() {
                 <RenameCategoryButton
                   categoryId={category.id}
                   categoryName={category.name}
+                  locales={locales}
+                  translations={parseTranslations(category.translations)}
                 />
                 <DeleteCategoryButton
                   categoryId={category.id}

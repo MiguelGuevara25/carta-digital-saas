@@ -14,14 +14,27 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { TranslationFields } from "@/components/panel/TranslationFields";
+import type { Locale, Translations } from "@/lib/i18n";
 import { renameCategory, type CategoryFormState } from "./actions";
 
-type Props = { categoryId: string; categoryName: string };
+type Props = {
+  categoryId: string;
+  categoryName: string;
+  locales: Locale[]; // idiomas extra activados
+  translations: Translations;
+};
 
 const initialState: CategoryFormState = { status: "idle" };
 
 // Un diálogo con un formulario adentro: combina DeleteCategoryButton + NewCategoryForm.
-export function RenameCategoryButton({ categoryId, categoryName }: Props) {
+// Además del nombre en español, permite editar su traducción a los idiomas activados.
+export function RenameCategoryButton({
+  categoryId,
+  categoryName,
+  locales,
+  translations,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   const [state, formAction, isPending] = useActionState(
@@ -29,7 +42,7 @@ export function RenameCategoryButton({ categoryId, categoryName }: Props) {
       const result = await renameCategory(categoryId, prevState, formData);
 
       if (result.status === "success") {
-        toast.success(result.message ?? "Categoría renombrada");
+        toast.success(result.message ?? "Categoría guardada");
         setOpen(false); // cierra el diálogo
       } else if (result.message) {
         toast.error(result.message);
@@ -44,12 +57,16 @@ export function RenameCategoryButton({ categoryId, categoryName }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>Renombrar</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+        {locales.length > 0 ? "Editar" : "Renombrar"}
+      </DialogTrigger>
 
       <DialogContent>
         <form action={formAction} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Renombrar categoría</DialogTitle>
+            <DialogTitle>
+              {locales.length > 0 ? "Editar categoría" : "Renombrar categoría"}
+            </DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-1.5">
@@ -64,6 +81,21 @@ export function RenameCategoryButton({ categoryId, categoryName }: Props) {
             />
             {nameError && <p className="text-sm text-red-600">{nameError}</p>}
           </div>
+
+          <TranslationFields
+            locales={locales}
+            values={translations}
+            idPrefix={`${categoryId}-`}
+            showEmptyHint={false}
+            fields={[
+              {
+                name: "name",
+                label: "Nombre",
+                maxLength: 40,
+                placeholder: categoryName,
+              },
+            ]}
+          />
 
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>

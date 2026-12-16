@@ -1,29 +1,29 @@
 import type { Menu } from "@/lib/data/menu";
+import { MESSAGES, type Locale } from "@/lib/i18n";
 
 type Dish = Menu["categories"][number]["dishes"][number];
-type Props = { dish: Dish; priceLabel: string };
+type Props = { dish: Dish; priceLabel: string; locale: Locale };
 
-// Etiquetas conocidas: texto que se muestra y su estilo.
+// Estilo de cada etiqueta conocida (el texto sale de lib/i18n, según el idioma).
 // "highlight" = terracota (llaman la atención), "brand" = verde (informativas).
-const TAGS: Record<string, { label: string; tone: "highlight" | "brand" }> = {
-  recomendado: { label: "Recomendado", tone: "highlight" },
-  picante: { label: "Picante", tone: "highlight" },
-  nuevo: { label: "Nuevo", tone: "highlight" },
-  vegetariano: { label: "Vegetariano", tone: "brand" },
-  tradicional: { label: "Tradicional", tone: "brand" },
+const TAG_TONES: Record<string, "highlight" | "brand"> = {
+  recomendado: "highlight",
+  picante: "highlight",
+  nuevo: "highlight",
+  vegetariano: "brand",
+  tradicional: "brand",
 };
 
-function tagInfo(tag: string) {
+function tagInfo(tag: string, locale: Locale) {
   // Una etiqueta que no está en la lista se muestra igual, con la primera letra en mayúscula
-  return (
-    TAGS[tag] ?? {
-      label: tag.charAt(0).toUpperCase() + tag.slice(1),
-      tone: "brand" as const,
-    }
-  );
+  return {
+    label:
+      MESSAGES[locale].tags[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1),
+    tone: TAG_TONES[tag] ?? ("brand" as const),
+  };
 }
 
-export function DishCard({ dish, priceLabel }: Props) {
+export function DishCard({ dish, priceLabel, locale }: Props) {
   const soldOut = !dish.is_available;
 
   return (
@@ -58,12 +58,12 @@ export function DishCard({ dish, priceLabel }: Props) {
           <div className="flex flex-wrap gap-1.5">
             {soldOut && (
               <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-medium text-paper">
-                Agotado hoy
+                {MESSAGES[locale].soldOut}
               </span>
             )}
             {!soldOut &&
               dish.tags.map((tag) => {
-                const { label, tone } = tagInfo(tag);
+                const { label, tone } = tagInfo(tag, locale);
                 return (
                   <span
                     key={tag}

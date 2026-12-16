@@ -2,7 +2,11 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
-import { requireRestaurant } from "@/lib/data/panel";
+import { extraLocales, requireRestaurant } from "@/lib/data/panel";
+import {
+  mergeTranslations,
+  translationsFromFormData,
+} from "@/lib/validation/translations";
 import { categorySchema } from "@/lib/validation/category";
 
 // Para acciones simples (switch, borrar): ok o error
@@ -125,9 +129,26 @@ export async function renameCategory(
 
   const { supabase, restaurant } = await requireRestaurant();
 
+  // Traducción del nombre (inglés, etc.), junto con lo ya guardado
+  const translations = translationsFromFormData(formData, extraLocales(restaurant), {
+    name: 40,
+  });
+  if (!translations.ok) return { status: "error", message: translations.error };
+
+  const { data: current } = await supabase
+    .from("categories")
+    .select("translations")
+    .eq("id", categoryId)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+  if (!current) return { status: "error", message: "No encontramos esa categoría." };
+
   const { data, error } = await supabase
     .from("categories")
-    .update({ name: parsed.data.name })
+    .update({
+      name: parsed.data.name,
+      translations: mergeTranslations(current.translations, translations.value),
+    })
     .eq("id", categoryId)
     .eq("restaurant_id", restaurant.id)
     .select("id");
@@ -136,7 +157,7 @@ export async function renameCategory(
   if (!data || data.length === 0) return { status: "error", message: "No encontramos esa categoría." };
 
   updateTag(`menu:${restaurant.slug}`);
-  return { status: "success", message: "Categoría renombrada." };
+  return { status: "success", message: "Categoría guardada." };
 }
 
 // ---------- Borrar una categoría ----------

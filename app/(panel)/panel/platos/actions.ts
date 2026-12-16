@@ -2,13 +2,20 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
-import { requireRestaurant } from "@/lib/data/panel";
+import { extraLocales, requireRestaurant } from "@/lib/data/panel";
 import { deleteImageByUrl, uploadImage, validateImage } from "@/lib/storage";
 import {
   dishFromFormData,
   dishSchema,
   type DishField,
 } from "@/lib/validation/dish";
+import {
+  mergeTranslations,
+  translationsFromFormData,
+} from "@/lib/validation/translations";
+
+// Campos del plato que se pueden traducir, con su largo máximo (iguales al español)
+const DISH_TRANSLATABLE = { name: 80, description: 300 };
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -86,10 +93,29 @@ export async function updateDish(
   // 2. ¿Quién es y cuál es su restaurante?
   const { supabase, restaurant } = await requireRestaurant();
 
-  // 3. Guardar
+  // 3. Traducciones (inglés, etc.): se juntan con las ya guardadas
+  const translations = translationsFromFormData(
+    formData,
+    extraLocales(restaurant),
+    DISH_TRANSLATABLE,
+  );
+  if (!translations.ok) return { status: "error", message: translations.error };
+
+  const { data: current } = await supabase
+    .from("dishes")
+    .select("translations")
+    .eq("id", dishId)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+  if (!current) return { status: "error", message: "No encontramos ese plato." };
+
+  // 4. Guardar
   const { data, error } = await supabase
     .from("dishes")
-    .update(parsed.data)
+    .update({
+      ...parsed.data,
+      translations: mergeTranslations(current.translations, translations.value),
+    })
     .eq("id", dishId)
     .eq("restaurant_id", restaurant.id)
     .select("id");
@@ -111,7 +137,7 @@ export async function updateDish(
   if (!data || data.length === 0)
     return { status: "error", message: "No encontramos ese plato." };
 
-  // 4. Refrescar la carta pública
+  // 5. Refrescar la carta pública (todos sus idiomas comparten la misma caché)
   updateTag(`menu:${restaurant.slug}`);
 
   return { status: "success", message: "Plato guardado." };
@@ -140,6 +166,13 @@ export async function createDish(
 
   const { supabase, restaurant } = await requireRestaurant();
 
+  const translations = translationsFromFormData(
+    formData,
+    extraLocales(restaurant),
+    DISH_TRANSLATABLE,
+  );
+  if (!translations.ok) return { status: "error", message: translations.error };
+
   // 2. El plato nuevo va al final de su categoría
   const { data: last } = await supabase
     .from("dishes")
@@ -153,6 +186,7 @@ export async function createDish(
   // 3. Insertar. Nuevo plato = disponible por defecto
   const { error } = await supabase.from("dishes").insert({
     ...parsed.data,
+    translations: mergeTranslations({}, translations.value),
     restaurant_id: restaurant.id,
     position: (last?.position ?? 0) + 1,
   });

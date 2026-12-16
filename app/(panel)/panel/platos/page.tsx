@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getPanelContext } from "@/lib/data/panel";
+import { extraLocales, getPanelContext } from "@/lib/data/panel";
+import { LOCALES, missingTranslations } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AvailabilitySwitch } from "./AvailabilitySwitch";
 import { priceFormatter } from "@/lib/format";
@@ -46,7 +47,9 @@ async function DishList() {
   // El dueño ve TODOS sus platos, también los ocultos (RLS: regla del dueño)
   const { data: categories, error } = await supabase
     .from("categories")
-    .select("id, name, dishes(id, name, price, is_available, is_visible)")
+    .select(
+      "id, name, dishes(id, name, price, is_available, is_visible, translations)",
+    )
     .eq("restaurant_id", restaurant.id)
     .order("position")
     .order("position", { referencedTable: "dishes" });
@@ -54,6 +57,13 @@ async function DishList() {
   if (error) throw new Error(error.message);
 
   const formatPrice = priceFormatter(restaurant.currency);
+  const locales = extraLocales(restaurant);
+  const missingLabel = (translations: typeof categories[number]["dishes"][number]["translations"]) => {
+    const missing = missingTranslations(translations, locales);
+    return missing.length > 0
+      ? ` · Sin traducir: ${missing.map((l) => LOCALES[l].short).join(", ")}`
+      : "";
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,6 +92,7 @@ async function DishList() {
                   <p className="text-sm text-zinc-500">
                     {formatPrice.format(dish.price)}
                     {!dish.is_visible && " · Oculto en la carta"}
+                    {missingLabel(dish.translations)}
                   </p>
                 </div>
                 <AvailabilitySwitch

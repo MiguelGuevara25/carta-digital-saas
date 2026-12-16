@@ -1,7 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOwnerCategories, getOwnerDish } from "@/lib/data/panel";
+import {
+  extraLocales,
+  getOwnerCategories,
+  getOwnerDish,
+  requireRestaurant,
+} from "@/lib/data/panel";
+import { parseTranslations } from "@/lib/i18n";
 import { removeDishImage, updateDish, uploadDishImage } from "../actions";
 import { ImageUploader } from "@/components/panel/ImageUploader";
 import { DishForm } from "../DishForm";
@@ -33,9 +39,10 @@ async function EditDish({
   params,
 }: Pick<PageProps<"/panel/platos/[id]">, "params">) {
   const { id } = await params;
-  const [dish, categories] = await Promise.all([
+  const [dish, categories, { restaurant }] = await Promise.all([
     getOwnerDish(id),
     getOwnerCategories(),
+    requireRestaurant(),
   ]);
 
   if (!dish) notFound();
@@ -62,7 +69,11 @@ async function EditDish({
       <DishForm
         action={updateDish.bind(null, dish.id)}
         categories={categories}
-        defaultValues={dish}
+        locales={extraLocales(restaurant)}
+        defaultValues={{
+          ...dish,
+          translations: parseTranslations(dish.translations),
+        }}
         submitLabel="Guardar cambios"
       />
 

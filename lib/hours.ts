@@ -1,4 +1,5 @@
 import type { Json } from "@/lib/database.types";
+import { DEFAULT_LOCALE, MESSAGES, type Locale } from "@/lib/i18n";
 
 // Calcula si el restaurante está abierto, según su horario (campo `hours`)
 // y su zona horaria. Formato de `hours`:
@@ -6,7 +7,6 @@ import type { Json } from "@/lib/database.types";
 // Un día con [] está cerrado. Un turno como ["19:00","02:00"] cruza la medianoche.
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
-const DAY_NAMES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 type Range = { start: number; end: number; startLabel: string; endLabel: string };
@@ -53,7 +53,13 @@ function localNow(timezone: string, now: Date) {
   return { dayIndex, minutes };
 }
 
-export function getOpenStatus(hours: Json | null, timezone: string, now = new Date()): OpenStatus {
+export function getOpenStatus(
+  hours: Json | null,
+  timezone: string,
+  now = new Date(),
+  locale: Locale = DEFAULT_LOCALE,
+): OpenStatus {
+  const t = MESSAGES[locale];
   const { dayIndex, minutes } = localNow(timezone, now);
   const today = rangesFor(hours, dayIndex);
   const yesterday = rangesFor(hours, (dayIndex + 6) % 7);
@@ -61,7 +67,7 @@ export function getOpenStatus(hours: Json | null, timezone: string, now = new Da
   // 1. ¿Sigue abierto un turno de ayer que cruzó la medianoche?
   for (const r of yesterday) {
     if (r.end <= r.start && minutes < r.end) {
-      return { isOpen: true, label: `Abierto ahora · hasta las ${r.endLabel}` };
+      return { isOpen: true, label: t.openUntil(r.endLabel) };
     }
   }
 
@@ -69,39 +75,41 @@ export function getOpenStatus(hours: Json | null, timezone: string, now = new Da
   for (const r of today) {
     const crossesMidnight = r.end <= r.start;
     const inside = crossesMidnight ? minutes >= r.start : minutes >= r.start && minutes < r.end;
-    if (inside) return { isOpen: true, label: `Abierto ahora · hasta las ${r.endLabel}` };
+    if (inside) return { isOpen: true, label: t.openUntil(r.endLabel) };
   }
 
   // 3. Cerrado: ¿cuándo abre?
   const laterToday = today.find((r) => r.start > minutes);
-  if (laterToday) return { isOpen: false, label: `Cerrado · abre hoy a las ${laterToday.startLabel}` };
+  if (laterToday) return { isOpen: false, label: t.opensToday(laterToday.startLabel) };
 
   for (let i = 1; i <= 7; i++) {
     const next = rangesFor(hours, (dayIndex + i) % 7)[0];
     if (next) {
-      const when = i === 1 ? "mañana" : `el ${DAY_NAMES[(dayIndex + i) % 7]}`;
-      return { isOpen: false, label: `Cerrado · abre ${when} a las ${next.startLabel}` };
+      const label =
+        i === 1
+          ? t.opensTomorrow(next.startLabel)
+          : t.opensOn(t.days[(dayIndex + i) % 7], next.startLabel);
+      return { isOpen: false, label };
     }
   }
 
-  return { isOpen: false, label: "Cerrado" };
+  return { isOpen: false, label: t.closed };
 }
 
 // ---------- Horario de la semana para mostrar en el pie ----------
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0]; // de lunes a domingo
-const FULL = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export type WeekRow = { days: string; value: string };
 
 // Agrupa los días seguidos con el mismo horario:
 // [{ days: "Lunes", value: "Cerrado" }, { days: "Mar – Jue", value: "12:00 – 17:00" }, ...]
-export function formatWeek(hours: Json | null): WeekRow[] {
+export function formatWeek(hours: Json | null, locale: Locale = DEFAULT_LOCALE): WeekRow[] {
+  const t = MESSAGES[locale];
   const valueFor = (day: number) => {
     const ranges = rangesFor(hours, day);
     return ranges.length === 0
-      ? "Cerrado"
+      ? t.closed
       : ranges.map((r) => `${r.startLabel} – ${r.endLabel}`).join(" · ");
   };
 
@@ -114,7 +122,7 @@ export function formatWeek(hours: Json | null): WeekRow[] {
   }
 
   return rows.map(({ from, to, value }) => ({
-    days: from === to ? FULL[from] : `${SHORT[from]} – ${SHORT[to]}`,
+    days: from === to ? t.days[from] : `${t.daysShort[from]} – ${t.daysShort[to]}`,
     value,
   }));
 }

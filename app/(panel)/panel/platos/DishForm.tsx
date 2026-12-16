@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DISH_TAGS } from "@/lib/validation/dish";
+import type { Locale, Translations } from "@/lib/i18n";
+import { TranslationFields } from "@/components/panel/TranslationFields";
 import type { DishFormState } from "./actions";
 
 const TAG_LABELS: Record<(typeof DISH_TAGS)[number], string> = {
@@ -20,6 +22,7 @@ const TAG_LABELS: Record<(typeof DISH_TAGS)[number], string> = {
 type Props = {
   action: (state: DishFormState, formData: FormData) => Promise<DishFormState>;
   categories: { id: string; name: string }[];
+  locales: Locale[]; // idiomas extra activados (para las traducciones)
   defaultValues: {
     name: string;
     description: string | null;
@@ -27,6 +30,7 @@ type Props = {
     category_id: string;
     tags: string[];
     is_visible: boolean;
+    translations: Translations;
   };
   submitLabel: string;
 };
@@ -36,6 +40,7 @@ const initialState: DishFormState = { status: "idle" };
 export function DishForm({
   action,
   categories,
+  locales,
   defaultValues,
   submitLabel,
 }: Props) {
@@ -125,6 +130,26 @@ export function DishForm({
           )}
         </div>
       </div>
+
+      <TranslationFields
+        locales={locales}
+        values={defaultValues.translations}
+        fields={[
+          {
+            name: "name",
+            label: "Nombre",
+            maxLength: 80,
+            placeholder: defaultValues.name || undefined,
+          },
+          {
+            name: "description",
+            label: "Descripción",
+            maxLength: 300,
+            multiline: true,
+            placeholder: defaultValues.description ?? undefined,
+          },
+        ]}
+      />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-medium">Etiquetas</legend>

@@ -22,6 +22,7 @@ export type Database = {
           name: string
           position: number
           restaurant_id: string
+          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           name: string
           position?: number
           restaurant_id: string
+          translations?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -39,6 +41,7 @@ export type Database = {
           name?: string
           position?: number
           restaurant_id?: string
+          translations?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -64,6 +67,7 @@ export type Database = {
           price: number
           restaurant_id: string
           tags: string[]
+          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -79,6 +83,7 @@ export type Database = {
           price: number
           restaurant_id: string
           tags?: string[]
+          translations?: NonNullable<Json>
         }
         Update: {
           category_id?: string
@@ -93,6 +98,7 @@ export type Database = {
           price?: number
           restaurant_id?: string
           tags?: string[]
+          translations?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -133,6 +139,8 @@ export type Database = {
           tiktok: string | null
           timezone: string
           whatsapp: string | null
+          languages: string[]
+          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -156,6 +164,8 @@ export type Database = {
           tiktok?: string | null
           timezone?: string
           whatsapp?: string | null
+          languages?: string[]
+          translations?: NonNullable<Json>
         }
         Update: {
           address?: string | null
@@ -178,6 +188,8 @@ export type Database = {
           tiktok?: string | null
           timezone?: string
           whatsapp?: string | null
+          languages?: string[]
+          translations?: NonNullable<Json>
         }
         Relationships: []
       }
