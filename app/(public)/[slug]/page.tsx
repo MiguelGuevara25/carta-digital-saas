@@ -7,6 +7,7 @@ import { CategoryNav } from "@/components/menu/CategoryNav";
 import { DishCard } from "@/components/menu/DishCard";
 import { ContactBar } from "@/components/menu/ContactBar";
 import { MenuFooter } from "@/components/menu/MenuFooter";
+import { priceFormatter } from "@/lib/format";
 
 // Cartas que se pre-generan al hacer build
 export async function generateStaticParams() {
@@ -30,10 +31,7 @@ async function MenuContent({ params }: Pick<PageProps<"/[slug]">, "params">) {
   if (!menu) notFound();
 
   const { restaurant, categories } = menu;
-  const formatPrice = new Intl.NumberFormat("es-PE", {
-    style: "currency",
-    currency: restaurant.currency,
-  });
+  const formatPrice = priceFormatter(restaurant.currency);
 
   return (
     <MenuThemeRoot theme={restaurant.theme}>

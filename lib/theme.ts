@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Json } from "@/lib/database.types";
 import { FONTS, type FontName } from "@/lib/fonts";
+import { isDark, readableOn } from "@/lib/contrast";
 
 // Forma del campo `theme` (jsonb) de la tabla restaurants.
 export type Theme = {
@@ -31,7 +32,9 @@ function color(value: unknown, fallback: string) {
 }
 
 function font(value: unknown, fallback: FontName): FontName {
-  return typeof value === "string" && value in FONTS ? (value as FontName) : fallback;
+  return typeof value === "string" && value in FONTS
+    ? (value as FontName)
+    : fallback;
 }
 
 // Convierte el JSON de la base de datos en un Theme seguro:
@@ -50,16 +53,40 @@ export function parseTheme(raw: Json | null): Theme {
   };
 }
 
+// Colores que se calculan a partir del tema para que todo se lea bien,
+// tanto en temas claros (fondo claro) como oscuros (fondo negro).
+// En los temas claros salen iguales que antes: el fondo sirve de texto sobre el color principal.
+export function derivedColors(theme: Theme) {
+  const dark = isDark(theme.background);
+  return {
+    dark,
+    // Texto encima del color principal (portada, pie, categoría activa)
+    onPrimary: readableOn(theme.primary, [theme.background, theme.text]),
+    // Texto encima del color de acento (botón de WhatsApp)
+    onAccent: readableOn(theme.accent, [theme.background, theme.text]),
+    // Acento usado como TEXTO sobre el fondo (etiquetas "Recomendado", "Picante"…)
+    accentInk: readableOn(theme.background, [theme.accent, theme.text]),
+    // Fondo de tarjetas/botones secundarios: blanco translúcido en claros, "fondos suaves" en oscuros
+    card: dark ? theme.surface : "rgb(255 255 255 / 0.6)",
+  };
+}
+
 // Convierte el Theme en variables CSS. globals.css las conecta con Tailwind
-// (bg-brand, text-ink, font-heading, etc.).
+// (bg-brand, text-ink, text-on-brand, font-heading, etc.).
 export function themeStyle(theme: Theme): CSSProperties {
+  const d = derivedColors(theme);
   return {
     "--brand-primary": theme.primary,
     "--brand-background": theme.background,
     "--brand-surface": theme.surface,
     "--brand-accent": theme.accent,
     "--brand-text": theme.text,
+    "--brand-on-primary": d.onPrimary,
+    "--brand-on-accent": d.onAccent,
+    "--brand-accent-ink": d.accentInk,
+    "--brand-card": d.card,
     "--brand-font-heading": `var(${FONTS[theme.font_heading]})`,
     "--brand-font-body": `var(${FONTS[theme.font_body]})`,
+    colorScheme: d.dark ? "dark" : "light",
   } as CSSProperties;
 }

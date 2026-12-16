@@ -3,7 +3,12 @@ import type { Menu } from "@/lib/data/menu";
 import { directionsUrl, phoneUrl, whatsappUrl } from "@/lib/links";
 
 type Props = { restaurant: Menu["restaurant"] };
-type Action = { label: string; href: string; icon: ReactNode; primary?: boolean };
+type Action = {
+  label: string;
+  href: string;
+  icon: ReactNode;
+  primary?: boolean;
+};
 
 const iconProps = {
   "aria-hidden": true,
@@ -64,7 +69,9 @@ export function ContactBar({ restaurant }: Props) {
     <nav
       aria-label="Contacto"
       className="grid gap-2 px-5 pb-1 pt-4"
-      style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))`,
+      }}
     >
       {actions.map((action) => (
         <a
@@ -74,8 +81,8 @@ export function ContactBar({ restaurant }: Props) {
           rel="noopener noreferrer"
           className={`flex min-h-15 flex-col items-center justify-center gap-1 rounded-xl text-sm font-medium ${
             action.primary
-              ? "bg-highlight text-paper"
-              : "border border-ink/15 bg-white/60 text-brand"
+              ? "bg-highlight text-on-highlight"
+              : "border border-ink/15 bg-card-soft text-brand"
           }`}
         >
           {action.icon}

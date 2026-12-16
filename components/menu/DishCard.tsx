@@ -15,7 +15,12 @@ const TAGS: Record<string, { label: string; tone: "highlight" | "brand" }> = {
 
 function tagInfo(tag: string) {
   // Una etiqueta que no está en la lista se muestra igual, con la primera letra en mayúscula
-  return TAGS[tag] ?? { label: tag.charAt(0).toUpperCase() + tag.slice(1), tone: "brand" as const };
+  return (
+    TAGS[tag] ?? {
+      label: tag.charAt(0).toUpperCase() + tag.slice(1),
+      tone: "brand" as const,
+    }
+  );
 }
 
 export function DishCard({ dish, priceLabel }: Props) {
@@ -42,7 +47,9 @@ export function DishCard({ dish, priceLabel }: Props) {
         </div>
 
         {dish.description && (
-          <p className={`text-sm leading-relaxed ${soldOut ? "text-ink/60" : "text-ink/80"}`}>
+          <p
+            className={`text-sm leading-relaxed ${soldOut ? "text-ink/60" : "text-ink/80"}`}
+          >
             {dish.description}
           </p>
         )}
@@ -61,7 +68,9 @@ export function DishCard({ dish, priceLabel }: Props) {
                   <span
                     key={tag}
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      tone === "highlight" ? "bg-highlight/15 text-highlight" : "bg-brand/10 text-brand"
+                      tone === "highlight"
+                        ? "bg-highlight/15 text-highlight-ink"
+                        : "bg-brand/10 text-brand"
                     }`}
                   >
                     {label}

@@ -15,18 +15,29 @@ function subscribe(onChange: () => void) {
 const getMinute = () => Math.floor(Date.now() / 60_000); // cambia una vez por minuto
 const getServerMinute = () => null; // en el servidor no sabemos la hora del comensal
 
-export function OpenStatus({ hours, timezone }: { hours: Json; timezone: string }) {
+export function OpenStatus({
+  hours,
+  timezone,
+}: {
+  hours: Json;
+  timezone: string;
+}) {
   const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute);
 
   // Mientras carga en el navegador, reservamos el espacio para que nada "salte".
   if (minute === null) {
-    return <span className="inline-block h-8 w-56 rounded-full bg-paper/10" aria-hidden="true" />;
+    return (
+      <span
+        className="inline-block h-8 w-56 rounded-full bg-on-brand/10"
+        aria-hidden="true"
+      />
+    );
   }
 
   const status = getOpenStatus(hours, timezone, new Date(minute * 60_000));
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-paper/15 px-3 py-1.5 text-sm font-medium">
+    <span className="inline-flex items-center gap-2 rounded-full bg-on-brand/15 px-3 py-1.5 text-sm font-medium">
       <span
         className={`size-2 rounded-full ${status.isOpen ? "bg-green-300" : "bg-amber-300"}`}
         aria-hidden="true"

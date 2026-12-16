@@ -16,7 +16,7 @@ const initials = (name: string) => {
 
 export function MenuHeader({ restaurant }: Props) {
   return (
-    <header className="relative isolate flex flex-col gap-3.5 overflow-hidden bg-brand px-6 pb-7 pt-8 text-paper">
+    <header className="relative isolate flex flex-col gap-3.5 overflow-hidden bg-brand px-6 pb-7 pt-8 text-on-brand">
       {restaurant.cover_url && (
         <>
           {/* Foto de portada de fondo + capa del color principal encima para que el texto se lea */}
@@ -52,7 +52,7 @@ export function MenuHeader({ restaurant }: Props) {
       </h1>
 
       {restaurant.tagline && (
-        <p className="text-paper/85">{restaurant.tagline}</p>
+        <p className="text-on-brand/85">{restaurant.tagline}</p>
       )}
 
       <div>
@@ -60,7 +60,7 @@ export function MenuHeader({ restaurant }: Props) {
       </div>
 
       {restaurant.address && (
-        <p className="flex items-center gap-1.5 text-sm text-paper/85">
+        <p className="flex items-center gap-1.5 text-sm text-on-brand/85">
           <svg
             aria-hidden="true"
             width="16"

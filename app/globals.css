@@ -12,6 +12,10 @@
   --color-surface: var(--brand-surface);
   --color-highlight: var(--brand-accent);
   --color-ink: var(--brand-text);
+  --color-on-brand: var(--brand-on-primary);
+  --color-on-highlight: var(--brand-on-accent);
+  --color-highlight-ink: var(--brand-accent-ink);
+  --color-card-soft: var(--brand-card);
   --font-heading: var(--brand-font-heading);
   --font-body: var(--brand-font-body);
   --font-sans: var(--font-geist-sans);

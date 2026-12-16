@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPanelContext } from "@/lib/data/panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AvailabilitySwitch } from "./AvailabilitySwitch";
+import { priceFormatter } from "@/lib/format";
 
 export const metadata = { title: "Platos | Panel" };
 
@@ -52,10 +53,7 @@ async function DishList() {
 
   if (error) throw new Error(error.message);
 
-  const formatPrice = new Intl.NumberFormat("es-PE", {
-    style: "currency",
-    currency: restaurant.currency,
-  });
+  const formatPrice = priceFormatter(restaurant.currency);
 
   return (
     <div className="flex flex-col gap-4">

@@ -82,7 +82,7 @@ export function CategoryNav({ categories }: Props) {
               data-id={category.id}
               aria-current={isActive ? "true" : undefined}
               className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
-                isActive ? "bg-brand text-paper" : "bg-surface text-brand"
+                isActive ? "bg-brand text-on-brand" : "bg-surface text-brand"
               }`}
             >
               {category.name}

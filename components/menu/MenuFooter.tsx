@@ -55,7 +55,7 @@ export function MenuFooter({ restaurant }: Props) {
   ].filter((s) => s.value);
 
   return (
-    <footer className="flex flex-col gap-5 bg-brand px-6 pb-8 pt-7 text-paper">
+    <footer className="flex flex-col gap-5 bg-brand px-6 pb-8 pt-7 text-on-brand">
       <section className="flex flex-col gap-2.5">
         <h2 className="flex items-center gap-2 font-heading text-xl font-semibold">
           <svg {...iconProps}>
@@ -64,7 +64,7 @@ export function MenuFooter({ restaurant }: Props) {
           </svg>
           Horario
         </h2>
-        <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm text-paper/85">
+        <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm text-on-brand/85">
           {week.map((row) => (
             <div key={row.days} className="contents">
               <dt>{row.days}</dt>
@@ -83,7 +83,7 @@ export function MenuFooter({ restaurant }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={s.name}
-              className="flex size-11 items-center justify-center rounded-full border border-paper/30"
+              className="flex size-11 items-center justify-center rounded-full border border-on-brand/30"
             >
               {s.icon}
             </a>
@@ -91,9 +91,14 @@ export function MenuFooter({ restaurant }: Props) {
         </div>
       )}
 
-      <p className="text-xs text-paper/70">
+      <p className="text-xs text-on-brand/70">
         Carta digital por{" "}
-        <a href="https://encodev.site" target="_blank" rel="noopener noreferrer" className="underline">
+        <a
+          href="https://encodev.site"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           Encodev
         </a>
       </p>
